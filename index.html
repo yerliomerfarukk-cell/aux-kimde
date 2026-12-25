@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Arkadaşlarınla aynı şarkıyı aynı anda dinle. Oda kur, linki at, herkes şarkı eklesin.">
+<title>Aux kimde?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b0d18'/%3E%3Cpath d='M3 16h8' stroke='%23ff8fb1' stroke-width='4'/%3E%3Crect x='10' y='10' width='9' height='12' rx='2' fill='%23ff8fb1'/%3E%3Cpath d='M19 14h7l3 2-3 2h-7z' fill='%23ffd84a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2b0d18;--panel:#3d1625;--line:#5d2a3c;--ink:#ffeef2;--soft:#dba9b8;--pink:#ff8fb1;--butter:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1,h2,.logo{font-family:Unbounded,Figtree,system-ui,sans-serif;line-height:1.12;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;border-radius:12px;min-height:44px}
+input{width:100%;min-height:48px;padding:0 14px;background:var(--bg);border:2px solid var(--line);border-radius:12px}
+input::placeholder{color:var(--soft)}
+a{color:var(--butter)}
+:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.main{background:var(--butter);color:#2b0d18;font-weight:700;padding:0 20px;min-height:48px}
+.main:hover{background:#ffe37a}
+.quiet{background:var(--panel);padding:0 16px;font-weight:500}
+.quiet:hover{background:var(--line)}
+.ico{width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--soft)}
+.ico:hover{background:var(--line);color:var(--ink)}
+.ico[aria-pressed=true]{color:var(--butter)}
+svg{display:block}
+.ico svg{width:22px;height:22px;fill:currentColor}
+.soft{color:var(--soft)}
+
+/* Giriş ekranı */
+#door{min-height:100vh;display:grid;grid-template-rows:1fr auto 1fr;overflow:hidden}
+#door .jack{align-self:end;width:min(1100px,118vw);margin:32px 0 8px -4vw}
+#door form{width:min(560px,100%);margin:0 auto;padding:24px 20px;display:grid;gap:14px}
+#door h1{font-size:clamp(34px,8vw,52px);font-weight:800}
+#door label{font-weight:500;display:grid;gap:6px}
+.pair{display:flex;gap:10px}.pair button{flex:none}
+.warn{background:var(--butter);color:#2b0d18;padding:12px 14px;border-radius:12px}
+
+/* Oda */
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;border-bottom:2px solid var(--line)}
+.logo{font-weight:800;font-size:20px;margin-right:auto}
+#link{display:flex;align-items:center;gap:8px;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:#c9788f;flex:none}
+.dot.ok{background:var(--butter)}
+#people{display:flex;flex-wrap:wrap;gap:6px}
+.face{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 4px;border-radius:99px;background:var(--panel);font-size:14px;font-weight:500;max-width:160px}
+.face span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.face i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;color:#2b0d18;flex:none}
+.face.aux{background:var(--butter);color:#2b0d18}
+#grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;max-width:1320px;margin:0 auto;padding:24px 20px 48px;align-items:start}
+#screen{aspect-ratio:16/9;background:#16060c;border-radius:16px;overflow:hidden;position:relative}
+#screen iframe,#yt{width:100%;height:100%;border:0;display:block}
+#idle{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;padding:20px;background:var(--panel)}
+#idle h2{font-size:24px}
+#who{color:var(--pink);font-weight:700;margin-top:18px;min-height:24px}
+#title{font-size:clamp(20px,2.6vw,30px);font-weight:600;overflow-wrap:anywhere}
+#hint{margin-top:12px}
+#bar{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:14px;font-size:14px;font-variant-numeric:tabular-nums}
+input[type=range]{min-height:32px;padding:0;border:0;background:none;accent-color:var(--pink)}
+#ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+#play{width:60px;height:60px;border-radius:50%;background:var(--pink);color:#2b0d18}
+#play:hover{background:#ffabc5}
+#play svg{width:28px;height:28px}
+#vol{display:flex;align-items:center;margin-left:auto;width:170px}
+#side h2{font-size:20px;font-weight:600}
+#add{display:flex;gap:8px}#add button,.head button{flex:none;white-space:nowrap}
+#voice{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#mic{display:flex;align-items:center;gap:8px;background:var(--pink);color:#2b0d18;font-weight:700}
+#mic:hover{background:#ffabc5}#mic svg{width:22px;height:22px;fill:currentColor}
+#mic.live{background:var(--butter);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #ffd84a44}}
+#hands[aria-pressed=true]{background:var(--butter);color:#2b0d18}
+#heard{margin-top:8px;min-height:24px;font-weight:500;overflow-wrap:anywhere}
+#hits button[disabled]{opacity:.55}
+#found{margin-top:10px;background:var(--panel);border-radius:14px;padding:14px;display:grid;gap:10px}
+#hits{display:grid;gap:2px}
+#hits button{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;text-align:left;padding:6px;width:100%}
+#hits button:hover{background:var(--line)}
+#hits img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+#hits small{display:block;color:var(--soft)}
+details summary{cursor:pointer;min-height:32px;font-weight:500}
+details ol{margin:8px 0;padding-left:20px}
+.head{display:flex;align-items:center;gap:4px;margin:22px 0 8px}
+.head h2{margin-right:auto}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:flex;align-items:center;gap:4px;border-radius:12px;border-top:2px solid transparent}
+#list li:hover{background:var(--panel)}
+#list li.on{background:var(--pink);color:#2b0d18}
+#list li.on .soft,#list li.on .ico{color:#5a1730}
+#list li.on .ico:hover{background:#ffb6cb}
+#list li.bad .song{text-decoration:line-through;opacity:.6}
+#list li.drag{opacity:.45}
+#list li.over{border-top-color:var(--butter)}
+#list .song{flex:1;text-align:left;padding:8px 4px;display:block}
+#list .song b{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;overflow-wrap:anywhere}
+#list .song small{font-size:13px}
+.grip{touch-action:none;cursor:grab;width:32px}
+#empty{padding:22px 0;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:#2b0d18;font-weight:500;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100vw - 32px);z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:860px){#grid{grid-template-columns:minmax(0,1fr);gap:20px;padding:16px 16px 72px}header{padding:10px 16px}#vol{width:130px}}
+@media(max-width:480px){#vol{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<main id="door">
+  <svg class="jack" viewBox="0 0 1100 190" aria-hidden="true">
+    <path d="M-20 60C160 -30 230 190 420 110" fill="none" stroke="#ff8fb1" stroke-width="22"/>
+    <path d="M400 92l70-16v58l-70-10z" fill="#d9668b"/>
+    <rect x="465" y="50" width="210" height="110" rx="16" fill="#ff8fb1"/>
+    <path d="M500 50v110M530 50v110M560 50v110" stroke="#d9668b" stroke-width="8"/>
+    <rect x="675" y="66" width="28" height="78" fill="#fff3c4"/>
+    <path d="M703 82h238c14 0 16-6 28-6 22 0 52 18 52 29s-30 29-52 29c-12 0-14-6-28-6H703z" fill="#ffd84a"/>
+    <path d="M790 82v46M866 82v46M938 82v46" stroke="#2b0d18" stroke-width="9"/>
+  </svg>
+  <form id="enter">
+    <h1>Aux kimde?</h1>
+    <p class="soft" id="lead">Oda kur, linki arkadaşlarına at. Herkes şarkı ekler, herkes aynı anda aynı şarkıyı duyar.</p>
+    <p class="warn" id="filewarn" hidden>Bu dosya bilgisayardan çift tıklayınca çalışmaz, çünkü YouTube buna izin vermiyor. Önce ücretsiz bir siteye yükle (ör. app.netlify.com/drop), sonra oradaki linkten aç.</p>
+    <label>Adın<input id="name" maxlength="20" autocomplete="nickname" required placeholder="Arkadaşların seni bu adla görür"></label>
+    <button class="main" id="go">Yeni oda kur</button>
+    <div id="other">
+      <label>Oda kodun varsa<span class="pair"><input id="code" autocomplete="off" autocapitalize="characters" placeholder="Kod veya oda linki"><button class="quiet" type="button" id="join">Odaya gir</button></span></label>
+    </div>
+  </form>
+  <span></span>
+</main>
+
+<div id="room" hidden>
+  <header>
+    <span class="logo">Aux kimde?</span>
+    <div id="people" aria-label="Odadakiler"></div>
+    <div id="link"><span class="dot" id="dot"></span><span id="net" class="soft">Bağlanıyor</span></div>
+    <button class="main" id="share">Oda linkini kopyala</button>
+  </header>
+  <div id="grid">
+    <section aria-label="Çalan şarkı">
+      <div id="screen"><div id="yt"></div><div id="idle"><h2>Sıra boş</h2><p class="soft">İlk şarkıyı ekleyen aux'u kapar.</p></div></div>
+      <p class="warn" id="hint" hidden>Ses gelmiyorsa videonun üstüne bir kez dokun. Tarayıcı ilk seferde bunu istiyor.</p>
+      <p id="who"></p>
+      <h2 id="title"></h2>
+      <div id="bar"><span id="t0">0:00</span><input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="Şarkıda ilerle"><span id="t1">0:00</span></div>
+      <div id="ctl">
+        <button class="ico" id="prev" aria-label="Önceki şarkı" title="Önceki"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+        <button class="ico" id="play" aria-label="Çal"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
+        <button class="ico" id="next" aria-label="Sonraki şarkı" title="Sonraki"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+        <button class="ico" id="shuf" aria-label="Karışık çal" title="Karışık çal"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.2l-2.6 3.3-1.3-1.6L13.8 6H17zM3 6h4.6l9 10H17v-3l4 4-4 4v-3h-1.4l-9-10H3zm0 10h3.6l2.2-2.7 1.3 1.6L7.6 18H3z"/></svg></button>
+        <button class="ico" id="loop" aria-label="Liste bitince başa dön" title="Liste bitince başa dön"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+        <div id="vol"><button class="ico" id="mute" aria-label="Sadece bende sustur" title="Sadece bende sustur"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9z"/><path id="waves" d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><input type="range" id="volume" min="0" max="100" aria-label="Benim ses seviyem"></div>
+      </div>
+    </section>
+    <section id="side" aria-label="Sıra">
+      <form id="add"><input id="q" autocomplete="off" enterkeyhint="search" aria-label="YouTube linki yapıştır veya şarkı ara" placeholder="YouTube linki yapıştır veya şarkı ara"><button class="main">Ekle</button></form>
+      <div id="voice">
+        <button class="quiet" type="button" id="mic" title="Kısayol: V tuşu"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11h2a4 4 0 008 0h2a6 6 0 01-5 5.900V21h-2v-4.100A6 6 0 016 11z"/></svg><span id="mictext">Şarkıyı söyle</span></button>
+        <button class="quiet" type="button" id="hands" aria-pressed="false" title="Sayfa sürekli dinler, sadece 'müzik' diye başlayan cümlelere uyar">Eller serbest</button>
+        <button class="quiet" type="button" id="lang" title="Yabancı şarkı adları için İngilizceye geç"></button>
+      </div>
+      <p id="heard" class="soft" role="status"></p>
+      <div id="found" hidden>
+        <p id="why" hidden></p>
+        <div id="hits"></div>
+        <p id="nokey" hidden><a id="ytlink" target="_blank" rel="noopener"></a><br><span class="soft">Açılan sekmeden şarkının linkini kopyala, yukarıya yapıştır.</span></p>
+        <details id="keybox" hidden><summary>Aramayı doğrudan burada yapmak istiyorum</summary>
+          <ol class="soft"><li><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud'da</a> YouTube Data API v3'ü etkinleştir (ücretsiz).</li><li>Kimlik Bilgileri bölümünden bir API anahtarı oluştur. Anahtarı bu sitenin adresiyle ve sadece bu API ile sınırla.</li><li>Anahtarı buraya yapıştır. Bir kişinin yapması yeter, odadaki herkes arayabilir ve sesle şarkı ekleyebilir.</li></ol>
+          <span class="pair"><input id="key" autocomplete="off" aria-label="YouTube API anahtarı" placeholder="API anahtarı"><button class="quiet" type="button" id="savekey">Kaydet</button></span>
+        </details>
+        <button class="quiet" type="button" id="closef">Kapat</button>
+      </div>
+      <div class="head"><h2 id="count">Sıra</h2><button class="quiet" id="copyall">Listeyi kopyala</button><button class="quiet" id="clear">Temizle</button></div>
+      <ul id="list"></ul>
+      <p id="empty">Şarkı linkini, bir YouTube çalma listesinin linkini ya da alt alta birkaç linki birden yapıştırabilirsin.</p>
+    </section>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js" integrity="sha384-gf4djWDygxMaQPbjYqXMQ5debULwSwvKASjpxbwePfeJXOWp/h4naSWT4LEX5FwM" crossorigin="anonymous"></script>
+<script>
+{
+/* ---------- Ayarlar ---------- */
+// Odadaki mesajları taşıyan ücretsiz, herkese açık aktarma sunucuları.
+// Mesajlar oda koduyla şifrelenir; sunucu içeriği göremez. İkisi aynı anda kullanılır, biri düşerse diğeri yeter.
+const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const API_KEY = '';      // İstersen YouTube Data API anahtarını buraya da yazabilirsin.
+const MAX_SONGS = 300;
+
+/* ---------- Yardımcılar ---------- */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('aux:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('aux:' + k, JSON.stringify(v)); } catch {} }
+};
+const rnd = (n, abc = 'abcdefghijklmnopqrstuvwxyz0123456789') => [...crypto.getRandomValues(new Uint8Array(n))].map(b => abc[b % abc.length]).join('');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const mmss = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+const icon = d => { const b = el('span'); b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`; return b.firstChild; };
+const ICON = { play: 'M7 4v16l13-8z', pause: 'M6 4h4v16H6zM14 4h4v16h-4z', up: 'M12 4l7 7h-5v9h-4v-9H5z', del: 'M6.4 5L12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z', grip: 'M8 5h3v3H8zM13 5h3v3h-3zM8 10.500h3v3H8zM13 10.500h3v3h-3zM8 16h3v3H8zM13 16h3v3h-3z' };
+// "Ömer'de", "Ahmet'te", "Ayla'da"
+const at = name => { const s = name.toLocaleLowerCase('tr'), v = (s.match(/[aıoueiöü]/g) || []).pop() || 'e'; return name + "'" + (/[fstkçşhp]$/.test(s) ? 't' : 'd') + ('aıou'.includes(v) ? 'a' : 'e'); };
+const tint = s => ['#ffd84a', '#ff8fb1', '#ffb27a', '#f7c6ff', '#b9e4ff', '#fff3c4'][[...s].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % 6];
+let toastT; const toast = t => { $('toast').textContent = t; $('toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), 3200); };
+
+/* ---------- Ortak saat: herkesin bilgisayar saati biraz farklı olabilir ---------- */
+let skew = 0, clockOk = false;
+const now = () => Date.now() + skew;
+async function syncClock() {
+  let lo = -Infinity, hi = Infinity;
+  for (let i = 0; i < 7; i++) {
+    try {
+      const a = Date.now(), r = await fetch('https://www.cloudflare.com/cdn-cgi/trace', { cache: 'no-store' }), txt = await r.text(), b = Date.now();
+      const ts = parseFloat(txt.match(/ts=([\d.]+)/)[1]) * 1000;   // sunucu saati, 1 sn hassasiyetle
+      lo = Math.max(lo, ts - b); hi = Math.min(hi, ts + 1000 - a);
+    } catch { break; }
+    await new Promise(r => setTimeout(r, 290));
+  }
+  if (isFinite(lo) && isFinite(hi)) { skew = Math.round((lo + hi) / 2); clockOk = true; }
+  else send({ k: 'clock?', id: me.id, a: Date.now() });            // olmadı: odadaki birine sor
+}
+
+/* ---------- Oda durumu: her cihazda aynı sonuca varan birleştirme ---------- */
+// items[uid] = {v: video, t: ad, by, o: sıra, ts, x: çalınamıyor, d: silindi}
+// play = {n: sayaç, cur, on, pos, at, by, a: eylem, end}
+let S, room = '', loadedState = '';
+const blank = () => ({ items: {}, play: { n: 0, cur: '', on: false, pos: 0, at: 0, ts: 0, by: '' }, cfg: { ts: 0, loop: true, shuf: false, key: '' } });
+const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v);
+const newer = (a, b) => a.ts !== b.ts ? a.ts > b.ts : canon(a) > canon(b);
+const okItem = i => i && typeof i.ts === 'number' && (i.d || (/^[\w-]{11}$/.test(i.v) && typeof i.o === 'number'));
+function merge(r) {
+  let changed = false;
+  for (const u in r.items || {}) if (okItem(r.items[u]) && (!S.items[u] || newer(r.items[u], S.items[u]))) { S.items[u] = r.items[u]; changed = true; }
+  const p = r.play;
+  if (p && typeof p.n === 'number' && typeof p.at === 'number' && typeof p.pos === 'number') {
+    const q = S.play;   // sayacı büyük olan; aynı anda basıldıysa ilk basan kazanır
+    if (p.n > q.n || (p.n === q.n && (p.ts < q.ts || (p.ts === q.ts && canon(p) < canon(q))))) { S.play = p; changed = true; }
+  }
+  if (r.cfg && typeof r.cfg.ts === 'number' && newer(r.cfg, S.cfg)) { S.cfg = r.cfg; changed = true; }
+  return changed;
+}
+const songs = () => Object.entries(S.items).filter(([, i]) => !i.d).map(([u, i]) => ({ u, ...i })).sort((a, b) => a.o - b.o || (a.u < b.u ? -1 : 1));
+function setItem(u, patch) { const old = S.items[u] || {}; S.items[u] = patch.d ? { d: 1, ts: Math.max(now(), (old.ts || 0) + 1) } : { ...old, ...patch, ts: Math.max(now(), (old.ts || 0) + 1) }; commit(); }
+function setPlay(patch) { S.play = { ...S.play, end: false, at: now(), ...patch, n: S.play.n + 1, ts: now(), by: me.name }; commit(); apply(); }
+function setCfg(patch) { S.cfg = { ...S.cfg, ...patch, ts: Math.max(now(), S.cfg.ts + 1) }; commit(); }
+function commit() { save(); draw(); later(60); }
+const save = () => store.set('room:' + room, S);
+
+/* ---------- Bağlantı ---------- */
+const me = { id: rnd(10), name: store.get('name', '') };
+const peers = {}; let nets = [], key, topic, pubT, ready = false;
+async function keys(code) {
+  const enc = new TextEncoder(), base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('aux-kimde-1'), iterations: 150000 }, base, 384));
+  key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  topic = 'auxkimde/' + [...bits.slice(32)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function send(msg, retain) {
+  if (!key) return;
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(msg))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  for (const c of nets) if (c.connected) c.publish(topic + (retain ? '/s' : '/p'), out, { retain: !!retain, qos: retain ? 1 : 0 });
+}
+const later = ms => { clearTimeout(pubT); pubT = setTimeout(() => { pubT = 0; send({ k: 's', s: S }, true); }, ms); };
+async function receive(buf) {
+  let m; try { buf = new Uint8Array(buf); m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12)))); } catch { return; }
+  if (m.k === 's' && m.s) {
+    const n = S.play.n, theirs = canon(m.s);
+    if (merge(m.s)) {
+      save(); draw();
+      if (S.play.n !== n && ready && S.play.by !== me.name) { const x = { next: 'şarkıyı geçti', prev: 'geri aldı', pick: 'şarkı seçti', pause: 'durdurdu', play: 'başlattı', seek: 'sarma yaptı' }[S.play.a]; if (x) toast(S.play.by + ' ' + x); }
+    }
+    if (!ready) begin(); else apply();
+    if (canon(S) !== theirs) { if (!pubT) later(250 + Math.random() * 700); } else if (pubT) { clearTimeout(pubT); pubT = 0; }
+  } else if (m.k === 'hi' && m.id !== me.id) {
+    const fresh = !peers[m.id]; peers[m.id] = { name: String(m.name).slice(0, 20), seen: Date.now() }; drawPeople();
+    if (fresh) { setTimeout(hello, 100 + Math.random() * 400); if (ready && m.first) toast(m.name + ' odaya girdi'); }
+  } else if (m.k === 'bye' && peers[m.id]) { delete peers[m.id]; drawPeople(); }
+  else if (m.k === 'clock?' && m.id !== me.id && clockOk) send({ k: 'clock', to: m.id, a: m.a, t: now() });
+  else if (m.k === 'clock' && m.to === me.id && !clockOk) { skew = Math.round(m.t - (m.a + Date.now()) / 2); clockOk = true; apply(); }
+}
+let first = true;
+const hello = () => { send({ k: 'hi', id: me.id, name: me.name, first }); };
+function connect(isNew) {
+  const net = () => { const n = nets.filter(c => c.connected).length; $('dot').classList.toggle('ok', n > 0); $('net').textContent = n ? 'Bağlı' : 'Bağlanıyor'; };
+  nets = RELAYS.map(url => {
+    const c = mqtt.connect(url, { reconnectPeriod: 4000, connectTimeout: 12000, keepalive: 50, clean: true, clientId: 'aux' + rnd(14) });
+    c.on('connect', () => { net(); c.subscribe([topic + '/s', topic + '/p'], { qos: 1 }, () => {
+      hello(); setTimeout(() => { first = false; }, 1500);
+      setTimeout(() => { if (!ready) begin(); later(50); }, isNew ? 100 : 2500);   // cevap yoksa oda boş demektir
+    }); });
+    c.on('message', (t, b) => receive(b)); c.on('close', net); c.on('error', () => {});
+    return c;
+  });
+  setTimeout(() => { if (!ready) { begin(); if (!nets.some(c => c.connected)) toast('Bağlantı kurulamadı. Ağ bu bağlantıyı engelliyor olabilir.'); } }, 14000);
+  setInterval(() => { hello(); for (const id in peers) if (Date.now() - peers[id].seen > 80000) { delete peers[id]; drawPeople(); } }, 15000);
+  addEventListener('pagehide', () => send({ k: 'bye', id: me.id }));
+}
+function begin() { ready = true; draw(); apply(); }
+
+/* ---------- YouTube oynatıcı ---------- */
+let doneN = -1, yt, ytReady = false, loaded = '', loadedAt = 0, fixedAt = 0, lag = 0.3, checkLag = false, seeking = false;
+let volume = store.get('vol', 60), muted = false, bin = [];
+const cur = () => { const i = S.items[S.play.cur]; return i && !i.d ? i : null; };
+const expected = () => S.play.on ? Math.max(0, S.play.pos + (now() - S.play.at) / 1000) : S.play.pos;
+const ytApi = new Promise(r => { window.onYouTubeIframeAPIReady = r; });
+function startPlayer() {
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = () => toast('YouTube yüklenemedi. Reklam engelleyicin kapatmış olabilir.'); document.head.append(s);
+  ytApi.then(() => { yt = new YT.Player('yt', { width: '100%', height: '100%', playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, origin: location.origin }, events: {
+    onReady() { ytReady = true; setVol(); if (muted) yt.mute(); apply(); },
+    onStateChange(e) { if (e.data === 0) ended(); if (e.data === 1) wake(); drawPlay(); },
+    onError(e) {
+      if (e.data === 153) return toast('YouTube bu adresten çalmaya izin vermedi. Sayfayı bir https adresinden aç.');
+      const i = cur(); if (!i || loaded !== S.play.cur) return;
+      toast('Bu video burada çalınamıyor, geçiliyor: ' + (i.t || i.v));
+      const u = S.play.cur; setItem(u, { x: 1 }); setTimeout(() => { if (S.play.cur === u && S.play.on) step(1, ''); }, 1200);
+    }
+  } }); });
+}
+function apply() {
+  if (!ready || !ytReady) return;
+  const i = cur();
+  if (!i) { if (loaded) { yt.stopVideo(); loaded = ''; } return drawPlay(); }
+  if (loaded !== S.play.cur) {
+    loaded = S.play.cur; loadedAt = fixedAt = Date.now(); checkLag = false;
+    const o = { videoId: i.v, startSeconds: expected() }; S.play.on ? yt.loadVideoById(o) : yt.cueVideoById(o);
+  } else if (S.play.on) { if (doneN !== S.play.n) fixedAt = 0; tick(); if (yt.getPlayerState() !== 1) yt.playVideo(); }
+  else { yt.pauseVideo(); if (Math.abs(yt.getCurrentTime() - S.play.pos) > 0.7) yt.seekTo(S.play.pos, true); }
+  doneN = S.play.n; drawPlay();
+}
+function ended() {
+  if (!ready || !S.play.on || loaded !== S.play.cur || Date.now() - loadedAt < 1500) return;
+  if (expected() > yt.getDuration() + 30) return setPlay({ pos: 0, a: '' });   // oda uzun süre boş kalmış: şarkıyı baştan al
+  step(1, '');
+}
+function tick() {
+  if (!ready || !ytReady || !cur() || loaded !== S.play.cur) return;
+  const st = yt.getPlayerState(), dur = yt.getDuration() || 0, t = yt.getCurrentTime() || 0, exp = expected(), live = yt.getVideoData?.()?.isLive;
+  if (!seeking) { $('seek').max = dur || 100; $('seek').value = S.play.on ? Math.min(exp, dur || exp) : S.play.pos; $('t0').textContent = mmss($('seek').value); $('t1').textContent = mmss(dur); }
+  $('hint').hidden = !(S.play.on && Date.now() - loadedAt > 5000 && (st === -1 || st === 5 || st === 2));
+  if (!S.play.on) return;
+  if (st === 2 || st === 5 || st === -1) yt.playVideo();
+  if (st === 0 && Date.now() - loadedAt > 1500) { if (dur && exp < dur - 2) { yt.seekTo(exp, true); yt.playVideo(); } else if (exp > dur + 3) ended(); return; }
+  if (st !== 1 || live || !dur) return;
+  const off = exp - t;
+  if (checkLag && Date.now() - fixedAt > 1200) { checkLag = false; if (Math.abs(off) < 4) lag = Math.min(2.5, Math.max(0, lag + off * 0.6)); }
+  if (Math.abs(off) > 0.9 && exp < dur - 1 && Date.now() - fixedAt > 4000 && Date.now() - loadedAt > 1500) { fixedAt = Date.now(); checkLag = true; yt.seekTo(exp + lag, true); }
+}
+setInterval(() => { if (S) tick(); }, 500);
+function step(dir, a) {
+  const all = songs(), ok = all.filter(i => !i.x || i.u === S.play.cur), k = ok.findIndex(i => i.u === S.play.cur), rest = ok.filter(i => i.u !== S.play.cur && !i.x);
+  let u;
+  if (dir > 0 && S.cfg.shuf && rest.length) {
+    bin.push(S.play.cur); bin = bin.slice(-Math.floor(ok.length / 2));
+    const pool = rest.filter(i => !bin.includes(i.u)), from = pool.length ? pool : rest; u = from[Math.floor(Math.random() * from.length)].u;
+  } else { const n = ok[k + dir] || (S.cfg.loop ? ok[dir > 0 ? 0 : ok.length - 1] : null); u = n && !n.x ? n.u : null; }
+  if (u) setPlay({ cur: u, on: true, pos: 0, at: now() + 700, a }); else setPlay({ on: false, pos: 0, end: true, a });
+}
+const toggle = () => { if (!cur()) { const f = songs().find(i => !i.x); if (f) setPlay({ cur: f.u, on: true, pos: 0, a: 'pick' }); } else setPlay({ on: !S.play.on, pos: S.play.end ? 0 : expected(), a: S.play.on ? 'pause' : 'play' }); };
+let lock; async function wake() { try { if (!lock || lock.released) lock = await navigator.wakeLock?.request('screen'); } catch {} }   // telefonda ekran kapanmasın
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S?.play.on) wake(); });
+
+/* ---------- Şarkı ekleme ---------- */
+function addSongs(list, right) {   // [{v,t}], right: beklemeden hemen çal
+  const have = songs(), room4 = MAX_SONGS - have.length; if (list.length > room4) { list = list.slice(0, Math.max(0, room4)); toast('Sıra en fazla ' + MAX_SONGS + ' şarkı alıyor.'); }
+  if (!list.length) return;
+  let o = have.length ? have.at(-1).o : 0, firstU;
+  for (const s of list) { const u = rnd(8); firstU ||= u; S.items[u] = { v: s.v, t: s.t || '', by: me.name, o: ++o, ts: now() }; }
+  commit(); titles();
+  if (right || !cur() || S.play.end) setPlay({ cur: firstU, on: true, pos: 0, at: now() + 500, a: right ? 'pick' : '' });
+  else if (room4 >= list.length) toast(list.length > 1 ? list.length + ' şarkı eklendi' : 'Sıraya eklendi' + (list[0].t ? ': ' + list[0].t : ''));
+}
+let naming = false; async function titles() {
+  if (naming) return; naming = true;
+  const todo = Object.keys(S.items).filter(u => { const i = S.items[u]; return !i.d && !i.t && i.by === me.name; });
+  await Promise.all([0, 1, 2, 3].map(async () => { for (let u; (u = todo.shift());) {
+    const w = encodeURIComponent('https://www.youtube.com/watch?v=' + S.items[u].v); let t;
+    for (const url of ['https://www.youtube.com/oembed?format=json&url=' + w, 'https://noembed.com/embed?url=' + w]) { try { t = (await (await fetch(url)).json()).title; } catch {} if (t) break; }
+    if (S.items[u] && !S.items[u].d) setItem(u, { t: String(t || 'Adı alınamadı').slice(0, 120) });
+  } }));
+  naming = false; if (Object.values(S.items).some(i => !i.d && !i.t && i.by === me.name)) titles();
+}
+async function openList(id) {   // YouTube çalma listesindeki videoları çıkar
+  await ytApi; const box = el('div'); box.style.cssText = 'position:absolute;left:-9999px;top:0;width:200px;height:200px'; const d = el('div'); box.append(d); document.body.append(box);
+  const ids = await new Promise(r => { let p; const done = () => { let l; try { l = p.getPlaylist(); } catch {} if (l?.length) r(l); }; p = new YT.Player(d, { width: 200, height: 200, playerVars: { listType: 'playlist', list: id }, events: { onReady: () => { done(); setTimeout(done, 1500); setTimeout(() => { done(); r([]); }, 5000); }, onError: done, onStateChange: done } }); setTimeout(() => r([]), 12000); });
+  box.remove(); return ids;
+}
+const vid = s => (s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})(?![\w-])/) || [])[1];
+async function submit(text) {
+  const parts = text.split(/\s+/).filter(p => /youtu\.?be/i.test(p)), out = [];
+  if (!parts.length) return /^https?:\/\//.test(text) ? toast('Şimdilik sadece YouTube ve YouTube Music linkleri çalışıyor.') : search(text);
+  $('q').value = '';
+  for (const p of parts) {
+    const v = vid(p), l = (p.match(/[?&]list=([\w-]+)/) || [])[1];
+    if (v) out.push({ v }); else if (l) { toast('Çalma listesi açılıyor'); const ids = await openList(l); if (ids.length) out.push(...ids.map(v => ({ v }))); else toast('Bu liste açılamadı. Gizli olabilir, YouTube\'da "Liste dışı" veya "Herkese açık" yap.'); }
+  }
+  if (out.length) addSongs(out); else if (!parts.some(p => /[?&]list=/.test(p))) toast('Linkte bir video bulamadım.');
+}
+const found = new Map();
+async function lookup(q, music) {   // [{v,t,c}]
+  const id = q.toLocaleLowerCase('tr') + (music ? '|m' : ''); if (found.has(id)) return found.get(id);   // aynı arama günlük hakkı ikinci kez harcamasın
+  const p = { part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: 8, regionCode: 'TR', q, key: S.cfg.key || API_KEY }; if (music) p.videoCategoryId = 10;
+  const r = await (await fetch('https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams(p))).json(); if (r.error) throw r.error;
+  const plain = s => new DOMParser().parseFromString(s, 'text/html').body.textContent;
+  let l = (r.items || []).filter(i => i.id?.videoId).map(i => ({ v: i.id.videoId, t: plain(i.snippet.title).slice(0, 120), c: plain(i.snippet.channelTitle) }));
+  if (!l.length && music) l = await lookup(q); found.set(id, l); return l;
+}
+let asked = 0;
+async function search(q, voice) {   // voice: '' yazıyla, 'add' sesle sıraya, 'now' sesle hemen çal
+  const k = S.cfg.key || API_KEY, turn = ++asked; $('found').hidden = false; $('hits').replaceChildren(); $('why').hidden = true; $('nokey').hidden = $('keybox').hidden = !!k;
+  $('ytlink').textContent = `YouTube'da "${q}" ara`; $('ytlink').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+  if (!k) { if (voice) { $('why').textContent = 'Söylediğin şarkıyı kendiliğinden bulup eklemem için bir kerelik ücretsiz arama anahtarı gerekiyor.'; $('why').hidden = false; $('keybox').open = true; } return; }
+  $('hits').textContent = 'Aranıyor';
+  try {
+    const l = await lookup(q, voice); if (turn !== asked && !voice) return;
+    if (voice && l.length) { addSongs([l[0]], voice === 'now'); $('why').textContent = `"${q}" için ilk sonucu ${voice === 'now' ? 'çalıyorum' : 'ekledim'}. Yanlışsa sıradan sil, doğrusunu buradan seç.`; $('why').hidden = false; }
+    if (turn !== asked) return;
+    $('hits').replaceChildren(...l.map((i, n) => { const b = el('button'), im = el('img'), w = el('span', '', i.t); b.type = 'button'; im.alt = ''; im.src = 'https://i.ytimg.com/vi/' + i.v + '/default.jpg'; w.append(el('small', '', i.c)); b.append(im, w); b.disabled = !!voice && !n; b.onclick = () => { b.disabled = true; addSongs([i]); }; return b; }));
+    if (!l.length) $('hits').textContent = `"${q}" için sonuç çıkmadı. Sanatçı adıyla birlikte dene.`;
+  } catch (e) {
+    $('hits').textContent = /quota|rateLimit/i.test(JSON.stringify(e.errors || e.status || '')) ? 'Bugünkü ücretsiz arama hakkı bitti. Link yapıştırarak eklemeye devam edebilirsin.' : e.code ? 'Arama çalışmadı. API anahtarını ve site kısıtlamasını kontrol et.' : 'Aramaya ulaşılamadı. İnternetini kontrol edip tekrar dene.';
+    $('nokey').hidden = $('keybox').hidden = false;
+  }
+}
+
+/* ---------- Sesli komut ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition, WAKE = /^(müzik|muzik|music)(?=[\s,.:!]|$)[\s,.:!]*/iu;
+let rec, resume = false, mode = '', lang = store.get('lang', 'tr-TR'), heardT, fails = 0;   // mode: '' kapalı, 'one' tek cümle, 'hands' sürekli
+const setVol = () => { if (ytReady) yt.setVolume(mode === 'one' ? Math.round(volume * 0.15) : volume); };   // dinlerken müziği kıs
+const say = (t, keep) => { $('heard').textContent = t; clearTimeout(heardT); if (!keep) heardT = setTimeout(() => { $('heard').textContent = mode === 'hands' ? HANDS : ''; }, 6000); };
+const HANDS = 'Dinliyorum. "Müzik" diye başla: "Müzik, Tarkan Kuzu Kuzu" ya da "Müzik, geç"';
+function drawMic() {
+  $('mic').classList.toggle('live', mode === 'one'); $('mictext').textContent = mode === 'one' ? 'Dinliyorum' : 'Şarkıyı söyle';
+  $('hands').setAttribute('aria-pressed', mode === 'hands'); $('lang').textContent = lang === 'tr-TR' ? 'Türkçe' : 'English'; $('lang').setAttribute('aria-label', 'Dinleme dili: ' + $('lang').textContent); setVol();
+}
+function command(raw) {
+  const text = raw.replace(/[.,!?]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim(), s = text.toLocaleLowerCase('tr'); if (!s) return;
+  const is = re => re.test(s), done = t => say('Tamam: ' + t);
+  if (is(/^(bu |bunu |şarkıyı |bu şarkıyı )?(geç|atla|sonraki|sıradaki|next|skip)( şarkı| şarkıya geç| şarkıyı çal)?$/)) { if (cur()) step(1, 'next'); return done('sonraki şarkı'); }
+  if (is(/^(önceki|geri al|previous)( şarkı| şarkıya dön| şarkıyı çal)?$/)) { if (cur()) step(-1, 'prev'); return done('önceki şarkı'); }
+  if (is(/^(müziği |şarkıyı )?(dur|durdur|duraklat|stop|pause)$/)) { if (cur() && S.play.on) toggle(); return done('durdu'); }
+  if (is(/^(müziği |şarkıyı )?(devam|devam et|devam ettir|başlat|oynat|çal|play)$/)) { if (!S.play.on) toggle(); return done('çalıyor'); }
+  const v = s.match(/^(?:sesi|sesini|müziğin sesini|müziği)(?: biraz)? (aç|yükselt|artır|arttır|kıs|azalt|düşür)$/);
+  if (v) { volume = Math.max(0, Math.min(100, volume + (/^(aç|y|ar)/.test(v[1]) ? 20 : -20))); muted = false; if (ytReady) yt.unMute(); store.set('vol', volume); showVol(); setVol(); return done('ses %' + volume); }
+  let right = false, q = text.replace(/^bana /iu, '')
+    .replace(/^(?:play|add) (?=.)/iu, '')
+    .replace(/(?: (?:şarkısını|parçasını|adlı şarkıyı|isimli şarkıyı))?( şimdi| hemen)?(?: sıraya| listeye)?(?: (?:çal|aç|ekle|oynat|çalsana|açsana|çalar mısın|açar mısın|ekler misin))$/iu, (m, n) => { right = !!n; return ''; }).trim();
+  if (!q) return;
+  say('Duydum: ' + q); search(q, right ? 'now' : 'add');
+}
+function listen(m) {
+  if (!SR) return;
+  if (rec) { const old = rec; rec = null; old.onresult = old.onend = old.onerror = null; try { old.abort(); } catch {} }
+  mode = m; drawMic(); if (!m) return say('');
+  const r = rec = new SR(); let last = '', used = false;
+  r.lang = lang; r.interimResults = true; r.continuous = m === 'hands'; r.maxAlternatives = 1;
+  const take = t => { t = t.trim(); if (!t) return; if (m === 'hands') { if (WAKE.test(t)) command(t.replace(WAKE, '')); } else if (!used) { used = true; command(t); } };
+  r.onresult = e => {
+    fails = 0;
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) { last = ''; take(t); } else { last = t; if (m === 'one' || WAKE.test(t.trim())) say(t, true); }
+    }
+  };
+  r.onerror = e => {
+    if (e.error === 'no-speech' || e.error === 'aborted') { if (m === 'one') say('Bir şey duyamadım. Düğmeye basıp tekrar söyle.'); return; }
+    fails++; const stop = e.error !== 'network' || m === 'one' || fails > 3; if (stop) { mode = ''; used = true; }
+    say({ 'not-allowed': 'Mikrofon izni kapalı. Adres çubuğundaki kilit simgesinden mikrofona izin ver.', 'service-not-allowed': 'Bu tarayıcı ses tanımaya izin vermiyor. Chrome veya Edge ile dene.', 'audio-capture': 'Mikrofon bulunamadı.', network: 'Ses tanıma servisine ulaşılamadı. Chrome veya Edge ile dene.', 'language-not-supported': 'Tarayıcın bu dili tanımıyor.' }[e.error] || 'Ses tanıma çalışmadı. Tekrar dene.');
+  };
+  r.onend = () => {
+    if (rec !== r) return; rec = null; if (last) take(last);   // bazı tarayıcılar son cümleyi kesinleştirmeden bitiriyor
+    if (mode === 'hands') setTimeout(() => { if (mode === 'hands' && !rec) listen('hands'); }, 400 + fails * 1500); else { mode = ''; drawMic(); if (!used && !last && $('heard').textContent === 'Şarkının adını söyle') say('Bir şey duyamadım. Düğmeye basıp tekrar söyle.'); if (resume) { resume = false; listen('hands'); } }
+  };
+  if (m === 'one') say('Şarkının adını söyle', true); else if (!$('heard').textContent) say(HANDS, true);
+  try { r.start(); } catch { mode = ''; rec = null; drawMic(); say('Mikrofon açılamadı. Tekrar dene.'); }
+}
+$('mic').onclick = () => { fails = 0; if (mode === 'one') { resume = false; listen(''); } else { resume = mode === 'hands'; listen('one'); } };
+$('hands').onclick = () => { resume = false; fails = 0; listen(mode === 'hands' ? '' : 'hands'); };
+$('lang').onclick = () => { lang = lang === 'tr-TR' ? 'en-US' : 'tr-TR'; store.set('lang', lang); drawMic(); if (mode) listen(mode); };
+if (!SR) { $('voice').hidden = true; $('heard').textContent = 'Sesle şarkı ekleme Chrome, Edge ve Safari\'de çalışıyor.'; }
+else if (matchMedia('(pointer:coarse)').matches) $('hands').hidden = true;   // telefonda her dinleme bip sesi çıkarıyor
+
+/* ---------- Çizim ---------- */
+let sig = '', dragging = false;
+function drawPeople() {
+  const all = [{ name: me.name, me: 1 }, ...Object.values(peers)], holder = S && cur()?.by;
+  $('people').replaceChildren(...all.map(p => { const f = el('span', 'face' + (p.name === holder ? ' aux' : '')), i = el('i', '', [...p.name][0].toLocaleUpperCase('tr')); i.style.background = p.name === holder ? '#fff' : tint(p.name); f.append(i, el('span', '', p.name + (p.me ? ' (sen)' : ''))); return f; }));
+}
+function drawPlay() {
+  const on = S.play.on && cur(); $('play').replaceChildren(icon(on ? ICON.pause : ICON.play)); $('play').setAttribute('aria-label', on ? 'Durdur' : 'Çal');
+}
+function draw() {
+  const i = cur(), l = songs();
+  $('idle').hidden = !!i; $('title').textContent = i ? i.t || 'Yükleniyor' : ''; $('who').textContent = i ? 'Aux ' + at(i.by) : '';
+  document.title = i ? (i.t || 'Aux') + ' · Aux kimde?' : 'Aux kimde?';
+  $('shuf').setAttribute('aria-pressed', S.cfg.shuf); $('loop').setAttribute('aria-pressed', S.cfg.loop);
+  $('count').textContent = l.length ? 'Sırada ' + l.length + ' şarkı' : 'Sıra'; $('empty').hidden = l.length > 0; $('clear').hidden = $('copyall').hidden = !l.length;
+  drawPlay(); drawPeople();
+  const s = S.play.cur + canon(l); if (s === sig || dragging) return; sig = s;
+  const focus = document.activeElement?.dataset?.f;
+  $('list').replaceChildren(...l.map(row));
+  if (focus) $('list').querySelector(`[data-f="${focus}"]`)?.focus();
+}
+function row(i, k, l) {
+  const li = el('li', (i.u === S.play.cur ? 'on' : '') + (i.x ? ' bad' : '')); li.dataset.u = i.u; const name = i.t || 'Adı alınıyor';
+  const btn = (cls, d, label, fn, f) => { const b = el('button', cls); b.append(icon(d)); b.title = label; b.setAttribute('aria-label', label + ': ' + name); b.dataset.f = f + i.u; if (fn) b.onclick = fn; return b; };
+  const grip = btn('ico grip', ICON.grip, 'Sürükleyip taşı (veya yukarı/aşağı ok tuşu)', null, 'g');
+  grip.onkeydown = e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d && l[k + d]) { e.preventDefault(); move(i.u, d < 0 ? k - 1 : k + 2); } };
+  grip.onpointerdown = e => {
+    e.preventDefault(); dragging = true; grip.setPointerCapture(e.pointerId); li.classList.add('drag'); let to = k;
+    grip.onpointermove = m => { const rows = [...$('list').children]; to = rows.findIndex(r => { const b = r.getBoundingClientRect(); return m.clientY < b.top + b.height / 2; }); if (to < 0) to = rows.length; rows.forEach((r, n) => r.classList.toggle('over', n === to)); };
+    grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = grip.onpointerup = grip.onpointercancel = null; dragging = false; sig = ''; if (to !== k && to !== k + 1) move(i.u, to); else draw(); };
+  };
+  const song = el('button', 'song'); song.dataset.f = 's' + i.u; song.append(el('b', '', name), el('small', 'soft', i.x ? 'Burada çalınamıyor' : i.by)); song.title = 'Bunu çal'; song.onclick = () => { if (i.x) setItem(i.u, { x: 0 }); setPlay({ cur: i.u, on: true, pos: 0, at: now() + 500, a: 'pick' }); };
+  li.append(grip, song);
+  if (i.u !== S.play.cur) li.append(btn('ico', ICON.up, 'Sıradaki yap', () => { const c = songs().findIndex(x => x.u === S.play.cur); move(i.u, c + 1); toast('Sıradaki şarkı bu'); }, 'n'));
+  li.append(btn('ico', ICON.del, 'Sil', () => { const was = S.play.cur === i.u; if (was && l.length > 1) step(1, 'next'); setItem(i.u, { d: 1 }); if (was && l.length === 1) setPlay({ cur: '', on: false, pos: 0, a: '' }); }, 'd'));
+  return li;
+}
+function move(u, to) { const l = songs(), a = l.slice(0, to).filter(i => i.u !== u).at(-1), b = l.slice(to).find(i => i.u !== u); setItem(u, { o: a && b ? (a.o + b.o) / 2 : a ? a.o + 1 : b ? b.o - 1 : 1 }); }
+
+/* ---------- Düğmeler ---------- */
+const copy = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch { toast(t); } };
+$('play').onclick = toggle; $('next').onclick = () => cur() && step(1, 'next'); $('prev').onclick = () => cur() && (expected() > 5 ? setPlay({ pos: 0, a: 'prev' }) : step(-1, 'prev'));
+$('shuf').onclick = () => { setCfg({ shuf: !S.cfg.shuf }); toast(S.cfg.shuf ? 'Karışık çalıyor' : 'Sırayla çalıyor'); };
+$('loop').onclick = () => { setCfg({ loop: !S.cfg.loop }); toast(S.cfg.loop ? 'Liste bitince başa dönecek' : 'Liste bitince duracak'); };
+$('seek').oninput = () => { seeking = true; $('t0').textContent = mmss($('seek').value); };
+$('seek').onchange = () => { seeking = false; if (cur()) setPlay({ pos: +$('seek').value, a: 'seek' }); };
+const showVol = () => { $('volume').value = muted ? 0 : volume; $('waves').style.display = muted ? 'none' : ''; $('mute').setAttribute('aria-pressed', muted); };
+$('volume').value = volume; $('volume').oninput = e => { volume = +e.target.value; muted = false; store.set('vol', volume); if (ytReady) { yt.unMute(); setVol(); } showVol(); };
+$('mute').onclick = () => { muted = !muted; if (ytReady) muted ? yt.mute() : yt.unMute(); showVol(); };
+$('share').onclick = () => copy(location.href.split('#')[0] + '#' + room, 'Link kopyalandı, arkadaşlarına at');
+$('copyall').onclick = () => copy(songs().map(i => 'https://youtu.be/' + i.v).join('\n'), 'Liste kopyalandı. Başka bir odada hepsini birden yapıştırabilirsin.');
+let sure; $('clear').onclick = () => {
+  if (!sure) { $('clear').textContent = 'Emin misin?'; sure = setTimeout(() => { sure = 0; $('clear').textContent = 'Temizle'; }, 3000); return; }
+  clearTimeout(sure); sure = 0; $('clear').textContent = 'Temizle'; for (const i of songs()) S.items[i.u] = { d: 1, ts: Math.max(now(), i.ts + 1) }; setPlay({ cur: '', on: false, pos: 0, a: '' });
+};
+$('add').onsubmit = e => { e.preventDefault(); const t = $('q').value.trim(); if (t) submit(t); };
+$('q').onpaste = e => { const t = e.clipboardData.getData('text'); if (/youtu\.?be/i.test(t)) { e.preventDefault(); submit(t.trim()); } };
+$('closef').onclick = () => { $('found').hidden = true; };
+$('savekey').onclick = () => { const k = $('key').value.trim(); if (!k) return; setCfg({ key: k }); $('key').value = ''; $('keybox').open = false; if ($('q').value.trim()) search($('q').value.trim()); };
+addEventListener('keydown', e => {
+  if (!S || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const tag = e.target.tagName;
+  if (e.code === 'Space' && !/^(INPUT|BUTTON|SUMMARY|A)$/.test(tag)) { e.preventDefault(); toggle(); }
+  if (e.code === 'KeyV' && tag !== 'INPUT' && SR) $('mic').click();
+});
+
+/* ---------- Giriş ---------- */
+const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', clean = s => { const m = s.split('#').pop().toUpperCase().replace(/[^A-Z0-9]/g, ''); return m.length === 10 ? m : ''; };
+let invited = clean(location.hash), going = false;
+function door() { $('other').hidden = !!invited; $('go').textContent = invited ? 'Odaya gir' : 'Yeni oda kur'; if (invited) $('lead').textContent = 'Bir odaya davet edildin. Adını yaz, gir, şarkını ekle.'; }
+$('name').value = me.name; const last = store.get('last', ''); if (last) $('code').value = last;
+$('filewarn').hidden = location.protocol !== 'file:'; door();
+async function enter(code) {
+  me.name = $('name').value.trim().slice(0, 20); if (!me.name) return $('name').reportValidity();
+  if (going) return; going = true;
+  if (!window.mqtt || !crypto.subtle) { going = false; return toast(window.mqtt ? 'Sayfayı https adresinden açmalısın.' : 'Sayfa tam yüklenemedi. Yenileyip tekrar dene.'); }
+  const isNew = !code; room = code || rnd(10, ABC); store.set('name', me.name); store.set('last', room); history.replaceState(null, '', '#' + room);
+  S = blank(); if (!isNew) merge(store.get('room:' + room, {}));
+  $('door').hidden = true; $('room').hidden = false; showVol(); drawMic(); draw(); startPlayer();
+  await keys(room); connect(isNew); syncClock().then(() => ready && apply());
+}
+$('enter').onsubmit = e => { e.preventDefault(); enter(invited); };
+$('join').onclick = () => { const c = clean($('code').value); c ? enter(c) : toast('Oda kodu 10 harf ve rakamdan oluşuyor.'); };
+$('code').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('join').click(); } };
+addEventListener('hashchange', () => { const c = clean(location.hash); if (room ? c && c !== room : true) location.reload(); });
+}
+</script>
+</body>
+</html>
