@@ -113,7 +113,6 @@ details ol{margin:8px 0;padding-left:20px}
 #acts button{padding:0 18px;font-weight:700;background:#2b0d18;color:var(--ink)}
 #acts button:hover{background:#451527}
 #acts button.main{background:var(--butter);color:#2b0d18}
-#prog{height:10px;border-radius:9px;background:#d9668b;overflow:hidden}#prog i{display:block;height:100%;width:0;background:#2b0d18}
 #pickmic{display:grid;gap:4px;text-align:left;font-size:14px;font-weight:500}
 #pickmic select{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 10px;border:0;border-radius:12px;background:#ffc4d6;color:#2b0d18}
 #sheet :focus-visible{outline-color:#2b0d18}
@@ -199,7 +198,6 @@ details ol{margin:8px 0;padding-left:20px}
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="said" hidden><div class="card">
   <canvas id="wave" aria-hidden="true"></canvas>
   <p id="said" role="status"></p><p id="sub"></p>
-  <div id="prog" hidden><i></i></div>
   <div id="got" hidden><img alt=""><span></span></div>
   <div id="acts"></div>
   <label id="pickmic" hidden>Mikrofon<select id="mics"></select></label>
@@ -215,6 +213,7 @@ details ol{margin:8px 0;padding-left:20px}
 // Sonuncusu standart web kapısından (443) çalışır; okul, yurt ve iş yeri ağları genelde diğerlerini engeller.
 const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://public:public@public.cloud.shiftr.io:443'];
 const API_KEY = '';      // İstersen YouTube Data API anahtarını buraya da yazabilirsin.
+const CLOUD = '';        // Ses tanıma adresi (ses-tanima/worker.js, Cloudflare)
 const MAX_SONGS = 300;
 
 /* ---------- Yardımcılar ---------- */
@@ -461,7 +460,7 @@ async function search(q, voice, quiet) {   // voice: '' yazıyla, 'add' sesle s�
 
 /* ---------- Sesli komut ----------
    1) Tarayıcının kendi ses tanıması dener (hızlı, şarkı adlarını iyi bilir).
-   2) O çalışmazsa aynı kayıt bu cihazda çalışan Whisper modeliyle çözülür. */
+   2) O çalışmazsa aynı kayıt bulutta çözülür (CLOUD). Cihaza hiçbir şey inmez. */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition, WAKE = /^(müzik|muzik|music)(?=[\s,.:!]|$)[\s,.:!]*/iu;
 const INAPP = /\b(Claude|Electron|Discord|Slack)\/|Instagram|FBAN|FBAV|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent), PHONE = matchMedia('(pointer:coarse)').matches;
 const NOMIC = 'Bu pencere mikrofona izin vermiyor. Oda linkini kopyalayıp Chrome veya Edge\'de aç, orada çalışır.';
@@ -503,7 +502,7 @@ function wave() {   // konuştukça titreyen aux kablosu
 }
 function sheet(said, sub = '', acts = [['Vazgeç', closeTalk]], extra = {}) {
   clearTimeout(sheetT); if ($('sheet').hidden) { $('sheet').hidden = false; waveOn = !matchMedia('(prefers-reduced-motion:reduce)').matches; wave(); }
-  $('said').textContent = said; $('sub').textContent = sub; $('sub').hidden = !sub; $('wave').hidden = !!extra.song; $('prog').hidden = extra.part == null; if (extra.part != null) $('prog').firstChild.style.width = Math.round(extra.part * 100) + '%';
+  $('said').textContent = said; $('sub').textContent = sub; $('sub').hidden = !sub; $('wave').hidden = !!extra.song;
   $('got').hidden = !extra.song; if (extra.song) { $('got').querySelector('img').src = 'https://i.ytimg.com/vi/' + extra.song.v + '/mqdefault.jpg'; $('got').querySelector('span').textContent = extra.song.t; }
   $('pickmic').hidden = !extra.mics || $('mics').options.length < 2;
   const key = acts.map(a => a[0]).join(); if ($('acts').dataset.k !== key || extra.song) { $('acts').dataset.k = key; $('acts').replaceChildren(...acts.map(([t, f, c]) => { const b = el('button', c || '', t); b.type = 'button'; b.onclick = f; return b; })); $('acts').firstChild?.focus({ preventScroll: true }); }
@@ -518,7 +517,7 @@ function closeTalk() { talkId++; hush(); waveOn = false; clearTimeout(sheetT); $
 async function talk() {
   if (mode === 'hands') { resume = true; listen(''); }
   const id = ++talkId; hush(); mode = 'one'; drawMic(); levels.fill(0); const mine = () => id === talkId;
-  if (PHONE) return SR ? phoneTalk(id) : sheet('Bu tarayıcı ses tanımıyor', 'Telefonda Chrome veya Safari ile aç.', [['Kapat', closeTalk]]);
+  const srOk = SR && Date.now() - store.get('srbad', 0) > 6 * 3600e3; if (PHONE && srOk) return phoneTalk(id);
   const w = setTimeout(() => mine() && sheet('Mikrofona izin ver', 'Tarayıcı üstte mikrofon izni soruyor. "İzin ver"e bas.'), 700);
   let stream; const want = store.get('mic', '');
   try {
@@ -541,10 +540,10 @@ async function talk() {
     if (over) return; over = true; node.onaudioprocess = null; stream.getTracks().forEach(t => t.stop());
     if (!spoke && !me2.srText) { hush(); mode = ''; drawMic(); return sheet('Bir şey duyamadım', peak < 0.004 ? 'Bu mikrofondan hiç ses gelmedi. Başka bir mikrofon seçip tekrar dene.' : 'Mikrofona biraz daha yakın söyle.', again, { mics: true }); }
     sheet(me2.srText || 'Anlamaya çalışıyorum', '');
-    if (!me2.srDead) { try { me2.sr.stop(); } catch {} for (let i = 0; i < 18 && over !== 'done' && !me2.srDead && mine(); i++) await new Promise(r => setTimeout(r, 100)); }
+    if (!me2.srDead) { try { me2.sr.stop(); } catch {} for (let i = 0; i < 10 && over !== 'done' && !me2.srDead && mine(); i++) await new Promise(r => setTimeout(r, 100)); }
     if (over === 'done' || !mine()) return; if (me2.srText) return finish(me2.srText);
-    try { const t = await whisper(pcm, ctx.sampleRate, p => mine() && sheet('Ses modeli hazırlanıyor', 'Tarayıcının kendi ses tanıması yanıt vermedi. Model bir kez iniyor (' + p.mb + ' / ' + p.of + ' MB), sonra hep hazır olacak.', [['Vazgeç', closeTalk]], { part: p.mb / p.of }), () => mine() && sheet('Anlamaya çalışıyorum', '')); if (mine()) t ? finish(t) : (hush(), mode = '', drawMic(), sheet('Anlayamadım', 'Sanatçıyı ve şarkıyı birlikte söylemeyi dene.', again, { mics: true })); }
-    catch (e) { if (!mine()) return; hush(); mode = ''; drawMic(); sheet('Ses tanıma çalışmadı', 'Hata: ' + (e.message || e).toString().slice(0, 140), again); }
+    try { const t = await transcribe(pcm, ctx.sampleRate); if (mine()) t ? finish(t) : (hush(), mode = '', drawMic(), sheet('Anlayamadım', 'Sanatçıyı ve şarkıyı birlikte söylemeyi dene.', again, { mics: true })); }
+    catch (e) { if (!mine()) return; hush(); mode = ''; drawMic(); sheet('Ses tanıma çalışmadı', String(e.message || e).slice(0, 160), again); }
   };
   node.onaudioprocess = e => {
     const d = e.inputBuffer.getChannelData(0); let sum = 0; for (let i = 0; i < d.length; i++) sum += d[i] * d[i]; const rms = Math.sqrt(sum / d.length); time += step2; pcm.push(d.slice()); peak = Math.max(peak, rms);
@@ -555,7 +554,7 @@ async function talk() {
     if ((spoke && quiet > 1.1) || time > 10 || (!spoke && !me2.srText && time > 7)) stop(); else if (Math.floor(time / step2) % 10 === 0) show();
   };
   show();
-  if (SR && Date.now() - store.get('srbad', 0) > 6 * 3600e3) {
+  if (srOk && !PHONE) {
     const sr = me2.sr = new SR(); me2.srDead = false; sr.lang = lang; sr.interimResults = true; sr.maxAlternatives = 1;
     sr.onresult = e => { let t = '', fin = false; for (const x of e.results) { t += x[0].transcript; fin = x.isFinal; } me2.srText = t.trim(); if (over !== 'done') { if (fin && me2.srText) finish(me2.srText); else show(); } };
     sr.onerror = e => { me2.srDead = true; if (/network|not-allowed|service|language/.test(e.error)) store.set('srbad', Date.now()); };
@@ -570,7 +569,7 @@ function phoneTalk(id) {   // telefonda mikrofonu aynı anda iki yer kullanamaz;
   const pulse = setInterval(() => { if (done || id !== talkId) return clearInterval(pulse); levels.push(text ? 0.3 + Math.random() * 0.4 : 0.08); levels.shift(); }, 60);
   sr.onresult = e => { const x = e.results[e.results.length - 1]; text = x[0].transcript.trim(); if (id !== talkId || done) return; sheet(text || 'Dinliyorum', ''); if (x.isFinal && text) end(text); };
   sr.onerror = e => { err = e.error; };
-  sr.onend = () => { if (done || id !== talkId) return; if (text) return end(text); done = true; live = null; mode = ''; drawMic(); sheet(err === 'not-allowed' ? 'Mikrofon izni kapalı' : 'Bir şey duyamadım', INAPP ? NOMIC : err === 'not-allowed' ? 'Tarayıcı ayarlarından bu siteye mikrofon izni ver.' : err && err !== 'no-speech' ? 'Hata: ' + err : 'Biraz daha yakından söyle.', again); };
+  sr.onend = () => { if (done || id !== talkId) return; if (text) return end(text); if (CLOUD && /network|service|language/.test(err)) { store.set('srbad', Date.now()); live = null; return talk(); } done = true; live = null; mode = ''; drawMic(); sheet(err === 'not-allowed' ? 'Mikrofon izni kapalı' : 'Bir şey duyamadım', INAPP ? NOMIC : err === 'not-allowed' ? 'Tarayıcı ayarlarından bu siteye mikrofon izni ver.' : err && err !== 'no-speech' ? 'Hata: ' + err : 'Biraz daha yakından söyle.', again); };
   try { sr.start(); } catch (e) { err = String(e); sr.onend(); }
 }
 async function heard(t, id) {
@@ -591,18 +590,17 @@ async function micList(stream) {
 }
 $('mics').onchange = e => { store.set('mic', e.target.value === 'default' ? '' : e.target.value); talk(); };
 
-/* Bu cihazda çalışan ses tanıma (Whisper). Ses hiçbir yere gönderilmez. */
-let brain, jobs = {}, jobN = 0;
-const brainCode = `let p,mk=async post=>{const {pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');let a=null;try{a=await navigator.gpu?.requestAdapter()}catch{}
-const go=(gpu,f16)=>{const s={},of=gpu?(f16?413:330):253;return pipeline('automatic-speech-recognition','onnx-community/whisper-small',{device:gpu?'webgpu':'wasm',dtype:gpu?{encoder_model:f16?'fp16':'q4',decoder_model_merged:'q4'}:'q8',progress_callback:x=>{if(x.status==='progress'){s[x.file]=x.loaded;post({mb:Math.min(of,Math.round(Object.values(s).reduce((m,n)=>m+n,0)/1e6)),of})}}})};
-if(a)try{return await go(true,a.features.has('shader-f16'))}catch(e){}return go(false)};
-onmessage=async({data:d})=>{try{p??=mk(x=>postMessage({prog:x}));const t=await p;postMessage({id:d.id,ready:1});const o=await t(d.pcm,{language:d.lang,task:'transcribe',max_new_tokens:44});postMessage({id:d.id,text:o.text})}catch(e){p=null;postMessage({id:d.id,error:String(e&&e.message||e)})}}`;
-async function whisper(chunks, rate, onProg, onReady) {
+/* Bulutta ses tanıma: kayıt 16 kHz WAV yapılıp gönderilir, metin döner. Kayıt saklanmaz. */
+async function transcribe(chunks, rate) {
+  if (!CLOUD) throw new Error('Bu tarayıcının ses tanıması yanıt vermedi. Chrome ile dene ya da şarkıyı yazarak ekle.');
   const n = chunks.reduce((a, c) => a + c.length, 0), off = new OfflineAudioContext(1, Math.ceil(n / rate * 16000), 16000), buf = off.createBuffer(1, n, rate); let o = 0; for (const c of chunks) { buf.copyToChannel(c, 0, o); o += c.length; }
-  const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start(); const pcm = (await off.startRendering()).getChannelData(0).slice(); let top = 0; for (const v of pcm) top = Math.max(top, Math.abs(v)); if (top > 0) for (let i = 0; i < pcm.length; i++) pcm[i] *= 0.9 / top;
-  if (!brain) { brain = new Worker(URL.createObjectURL(new Blob([brainCode], { type: 'text/javascript' })), { type: 'module' }); brain.onmessage = ({ data: d }) => { if (d.prog) return Object.values(jobs).forEach(j => j.prog(d.prog)); const j = jobs[d.id]; if (!j) return; if (d.ready) return j.ready(); delete jobs[d.id]; d.error ? j.no(new Error(d.error)) : j.yes(d.text); }; brain.onerror = e => { Object.values(jobs).forEach(j => j.no(new Error(e.message || 'model yüklenemedi'))); jobs = {}; brain = null; }; }
-  const id = ++jobN, raw = await new Promise((yes, no) => { jobs[id] = { yes, no, prog: onProg, ready: onReady }; brain.postMessage({ id, pcm, lang: lang === 'tr-TR' ? 'turkish' : 'english' }, [pcm.buffer]); });
-  const t = raw.replace(/\[[^\]]*\]|\([^)]*\)|[♪*]/g, ' ').replace(/(.{2,}?)\1{3,}/g, '$1').replace(/\s+/g, ' ').trim();
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start(); const pcm = (await off.startRendering()).getChannelData(0); let top = 0; for (const v of pcm) top = Math.max(top, Math.abs(v)); const g = top > 0 ? 0.9 / top : 1;
+  const wav = new DataView(new ArrayBuffer(44 + pcm.length * 2)), str = (at, t) => [...t].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); wav.setUint32(4, 36 + pcm.length * 2, true); str(8, 'WAVEfmt '); wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true); wav.setUint32(24, 16000, true); wav.setUint32(28, 32000, true); wav.setUint16(32, 2, true); wav.setUint16(34, 16, true); str(36, 'data'); wav.setUint32(40, pcm.length * 2, true);
+  pcm.forEach((v, i) => wav.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v * g)) * 32767, true));
+  const res = await fetch(CLOUD + '?lang=' + lang.slice(0, 2), { method: 'POST', body: wav.buffer, signal: AbortSignal.timeout(15000) }).catch(e => { throw new Error(e.name === 'TimeoutError' ? 'Ses tanıma çok uzun sürdü. Tekrar dene.' : 'Ses tanıma servisine ulaşılamadı. İnternetini kontrol et.'); });
+  const j = await res.json().catch(() => ({})); if (!res.ok) throw new Error(res.status === 429 ? 'Bugünkü ücretsiz ses tanıma hakkı doldu. Gece 03.00\'te yenilenir.' : j.error || 'Ses tanıma hata verdi (' + res.status + ').');
+  const t = String(j.text || '').replace(/\[[^\]]*\]|\([^)]*\)|[♪*]/g, ' ').replace(/(.{2,}?)\1{3,}/g, '$1').replace(/\s+/g, ' ').trim();
   return /^(altyazı|izlediğiniz için|abone ol|thanks for watching|you$)/i.test(t) || !/[\p{L}\d]/u.test(t) ? '' : t;
 }
 
