@@ -276,7 +276,7 @@ async function receive(buf) {
       save(); draw();
       if (S.play.n !== n && ready && S.play.by !== me.name) { const x = { next: 'şarkıyı geçti', prev: 'geri aldı', pick: 'şarkı seçti', pause: 'durdurdu', play: 'başlattı', seek: 'sarma yaptı' }[S.play.a]; if (x) toast(S.play.by + ' ' + x); }
     }
-    if (!ready) begin(); else apply();
+    if (!ready) begin(); else { keyring(); apply(); }
     if (canon(S) !== theirs) { if (!pubT) later(250 + Math.random() * 700); } else if (pubT) { clearTimeout(pubT); pubT = 0; }
   } else if (m.k === 'hi' && m.id !== me.id) {
     const fresh = !peers[m.id]; peers[m.id] = { name: String(m.name).slice(0, 20), seen: Date.now() }; drawPeople();
@@ -302,7 +302,9 @@ function connect(isNew) {
   setInterval(() => { hello(); for (const id in peers) if (Date.now() - peers[id].seen > 80000) { delete peers[id]; drawPeople(); } }, 15000);
   addEventListener('pagehide', () => send({ k: 'bye', id: me.id }));
 }
-function begin() { ready = true; draw(); apply(); }
+function begin() { ready = true; keyring(); draw(); apply(); }
+// Arama anahtarı bir kez girilince bu cihazda hatırlanır, yeni odalara kendiliğinden taşınır.
+function keyring() { if (S.cfg.key) store.set('key', S.cfg.key); else if (ready && store.get('key', '')) setCfg({ key: store.get('key', '') }); }
 
 /* ---------- YouTube oynatıcı ---------- */
 let doneN = -1, yt, ytReady = false, loaded = '', loadedAt = 0, fixedAt = 0, lag = 0.3, checkLag = false, seeking = false;
@@ -545,7 +547,7 @@ let sure; $('clear').onclick = () => {
 $('add').onsubmit = e => { e.preventDefault(); const t = $('q').value.trim(); if (t) submit(t); };
 $('q').onpaste = e => { const t = e.clipboardData.getData('text'); if (/youtu\.?be/i.test(t)) { e.preventDefault(); submit(t.trim()); } };
 $('closef').onclick = () => { $('found').hidden = true; };
-$('savekey').onclick = () => { const k = $('key').value.trim(); if (!k) return; setCfg({ key: k }); $('key').value = ''; $('keybox').open = false; if ($('q').value.trim()) search($('q').value.trim()); };
+$('savekey').onclick = () => { const k = $('key').value.trim(); if (!k) return; setCfg({ key: k }); store.set('key', k); $('key').value = ''; toast('Kaydedildi. Artık şarkıyı söylemen yeter.'); $('keybox').open = false; if ($('q').value.trim()) search($('q').value.trim()); };
 addEventListener('keydown', e => {
   if (!S || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const tag = e.target.tagName;
   if (e.code === 'Space' && !/^(INPUT|BUTTON|SUMMARY|A)$/.test(tag)) { e.preventDefault(); toggle(); }
