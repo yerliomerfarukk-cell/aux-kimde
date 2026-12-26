@@ -436,6 +436,9 @@ async function search(q, voice) {   // voice: '' yazıyla, 'add' sesle sıraya, 
 
 /* ---------- Sesli komut ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition, WAKE = /^(müzik|muzik|music)(?=[\s,.:!]|$)[\s,.:!]*/iu;
+// Uygulama içi pencereler (Claude, Discord, Instagram, WhatsApp...) ve Brave ses tanımaya izin vermez
+const INAPP = /\b(Claude|Electron|Discord|Slack)\/|Instagram|FBAN|FBAV|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent), BRAVE = !!navigator.brave;
+const NOMIC = INAPP ? 'Bu pencere mikrofona izin vermiyor. Oda linkini kopyalayıp Chrome veya Edge\'de aç, orada çalışır.' : BRAVE ? 'Brave ses tanımayı kapatıyor. Bu linki Chrome veya Edge\'de aç.' : '';
 let rec, resume = false, mode = '', lang = store.get('lang', 'tr-TR'), heardT, fails = 0;   // mode: '' kapalı, 'one' tek cümle, 'hands' sürekli
 const setVol = () => { if (ytReady) yt.setVolume(mode === 'one' ? Math.round(volume * 0.15) : volume); };   // dinlerken müziği kıs
 const say = (t, keep) => { $('heard').textContent = t; clearTimeout(heardT); if (!keep) heardT = setTimeout(() => { $('heard').textContent = mode === 'hands' ? HANDS : ''; }, 6000); };
@@ -461,6 +464,7 @@ function command(raw) {
 }
 function listen(m) {
   if (!SR) return;
+  if (m && NOMIC) return say(NOMIC, true);
   if (rec) { const old = rec; rec = null; old.onresult = old.onend = old.onerror = null; try { old.abort(); } catch {} }
   mode = m; drawMic(); if (!m) return say('');
   const r = rec = new SR(); let last = '', used = false;
@@ -476,7 +480,7 @@ function listen(m) {
   r.onerror = e => {
     if (e.error === 'no-speech' || e.error === 'aborted') { if (m === 'one') say('Bir şey duyamadım. Düğmeye basıp tekrar söyle.'); return; }
     fails++; const stop = e.error !== 'network' || m === 'one' || fails > 3; if (stop) { mode = ''; used = true; }
-    say({ 'not-allowed': 'Mikrofon izni kapalı. Adres çubuğundaki kilit simgesinden mikrofona izin ver.', 'service-not-allowed': 'Bu tarayıcı ses tanımaya izin vermiyor. Chrome veya Edge ile dene.', 'audio-capture': 'Mikrofon bulunamadı.', network: 'Ses tanıma servisine ulaşılamadı. Chrome veya Edge ile dene.', 'language-not-supported': 'Tarayıcın bu dili tanımıyor.' }[e.error] || 'Ses tanıma çalışmadı. Tekrar dene.');
+    say({ 'not-allowed': 'Mikrofon izni kapalı. Adres çubuğunun solundaki simgeye tıkla, Mikrofon\'u "İzin ver" yap, sayfayı yenile.', 'service-not-allowed': 'Bu tarayıcı ses tanımaya izin vermiyor. Chrome veya Edge ile dene.', 'audio-capture': 'Mikrofon bulunamadı.', network: 'Ses tanıma servisine ulaşılamadı. Chrome veya Edge ile dene.', 'language-not-supported': 'Tarayıcın bu dili tanımıyor.' }[e.error] || 'Ses tanıma çalışmadı (' + e.error + '). Tekrar dene.', true);
   };
   r.onend = () => {
     if (rec !== r) return; rec = null; if (last) take(last);   // bazı tarayıcılar son cümleyi kesinleştirmeden bitiriyor
