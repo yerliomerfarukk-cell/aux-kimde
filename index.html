@@ -6,6 +6,11 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Arkadaşlarınla aynı şarkıyı aynı anda dinle. Oda kur, linki at, herkes şarkı eklesin.">
 <title>Aux kimde?</title>
+<meta property="og:title" content="Aux kimde?">
+<meta property="og:description" content="Odaya gir, şarkını ekle. Herkes aynı şarkıyı aynı anda duyar.">
+<meta property="og:image" content="https://yerliomerfarukk-cell.github.io/aux-kimde/paylas.png">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2b0d18">
+<link rel="preconnect" href="https://aux-kimde-ses.yerliomerfarukk.workers.dev" crossorigin><link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b0d18'/%3E%3Cpath d='M3 16h8' stroke='%23ff8fb1' stroke-width='4'/%3E%3Crect x='10' y='10' width='9' height='12' rx='2' fill='%23ff8fb1'/%3E%3Cpath d='M19 14h7l3 2-3 2h-7z' fill='%23ffd84a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
@@ -43,8 +48,8 @@ svg{display:block}
 .warn{background:var(--butter);color:#2b0d18;padding:12px 14px;border-radius:12px}
 
 /* Oda */
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;border-bottom:2px solid var(--line)}
-.logo{font-weight:800;font-size:20px;margin-right:auto}
+header{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;border-bottom:2px solid var(--line)}
+.logo{font-weight:800;font-size:20px;padding:0;border-radius:6px}#people{margin-left:auto}
 #link{display:flex;align-items:center;gap:8px;font-size:14px}
 .dot{width:10px;height:10px;border-radius:50%;background:#c9788f;flex:none}
 .dot.ok{background:var(--butter)}
@@ -77,13 +82,31 @@ input[type=range]{min-height:32px;padding:0;border:0;background:none;accent-colo
 @keyframes pulse{50%{box-shadow:0 0 0 8px #ffd84a44}}
 #hands[aria-pressed=true]{background:var(--butter);color:#2b0d18}
 #heard{margin-top:8px;min-height:24px;font-weight:500;overflow-wrap:anywhere}
-#hits button[disabled]{opacity:.55}
 #found{margin-top:10px;background:var(--panel);border-radius:14px;padding:14px;display:grid;gap:10px}
-#hits{display:grid;gap:2px}
-#hits button{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;text-align:left;padding:6px;width:100%}
-#hits button:hover{background:var(--line)}
-#hits img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
-#hits small{display:block;color:var(--soft)}
+.hits{display:grid;gap:2px}
+.hit{display:flex;align-items:center;gap:4px;border-radius:12px}
+.hit:hover{background:var(--line)}
+.pick{flex:1;display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:6px}
+.pick img{width:88px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;background:var(--line)}
+.pick b{font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pick small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.hit.in small{color:var(--butter);font-weight:500}
+.wait{height:62px;border-radius:12px;background:var(--line);opacity:.5;animation:fade 1s infinite alternate}
+@keyframes fade{to{opacity:.2}}
+#saved{display:flex;flex-wrap:wrap;gap:8px}
+#saved span{display:inline-flex;align-items:center;background:var(--line);border-radius:12px}
+#saved span button:first-child{padding:0 4px 0 14px;font-weight:500}
+#roomname{display:flex;align-items:center;gap:6px;max-width:240px;font-weight:700}
+#roomname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#roomname svg{width:16px;height:16px;fill:currentColor;flex:none}
+#rooms{position:absolute;top:100%;left:20px;z-index:7;width:min(380px,calc(100vw - 32px));max-height:75vh;overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px}
+#rooms label{font-size:14px;font-weight:500;display:grid;gap:4px}
+.rlist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rlist li{display:flex;align-items:center;background:var(--bg);border-radius:12px}
+.rlist li.here{box-shadow:inset 0 0 0 2px var(--butter)}
+.rlist li>button:first-child{flex:1;text-align:left;padding:8px 14px}
+.rlist b,.rlist small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rlist small{color:var(--soft);font-size:13px}
+#keys{margin-top:16px;font-size:14px}
 details summary{cursor:pointer;min-height:32px;font-weight:500}
 details ol{margin:8px 0;padding-left:20px}
 .head{display:flex;align-items:center;gap:4px;margin:22px 0 8px}
@@ -107,8 +130,8 @@ details ol{margin:8px 0;padding-left:20px}
 #wave{width:100%;height:110px;display:block}
 #said{font-family:Unbounded,Figtree,sans-serif;font-weight:600;font-size:clamp(20px,5vw,28px);line-height:1.2;overflow-wrap:anywhere;min-height:1.2em}
 #sub{color:#5a1730;font-weight:500}
-#got{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:#2b0d18;color:var(--ink);border-radius:16px;padding:10px;font-weight:500}
-#got img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}
+#got{text-align:left;background:#2b0d18;color:var(--ink);border-radius:16px;padding:6px;max-height:46vh;overflow:auto}
+#got :focus-visible{outline-color:var(--butter)}
 #acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #acts button{padding:0 18px;font-weight:700;background:#2b0d18;color:var(--ink)}
 #acts button:hover{background:#451527}
@@ -118,7 +141,8 @@ details ol{margin:8px 0;padding-left:20px}
 #sheet :focus-visible{outline-color:#2b0d18}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:#2b0d18;font-weight:500;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100vw - 32px);z-index:9}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:860px){#grid{grid-template-columns:minmax(0,1fr);gap:20px;padding:16px 16px 72px}header{padding:10px 16px}#vol{width:130px}}
+#toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 8px 6px 18px}#toast button{background:#2b0d18;color:var(--ink);font-weight:700;padding:0 14px;flex:none}
+@media(max-width:860px){#keys{display:none}#people{margin-left:0;order:5;width:100%}.logo{margin-right:auto}#net{display:none}#rooms{left:16px}#grid{grid-template-columns:minmax(0,1fr);gap:20px;padding:16px 16px 72px}header{padding:10px 16px}#vol{width:130px}}
 @media(max-width:480px){#vol{margin-left:0;width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -140,17 +164,21 @@ details ol{margin:8px 0;padding-left:20px}
     <p class="soft" id="lead">Oda kur, linki arkadaşlarına at. Herkes şarkı ekler, herkes aynı anda aynı şarkıyı duyar.</p>
     <p class="warn" id="filewarn" hidden>Bu dosya bilgisayardan çift tıklayınca çalışmaz, çünkü YouTube buna izin vermiyor. Önce ücretsiz bir siteye yükle (ör. app.netlify.com/drop), sonra oradaki linkten aç.</p>
     <label>Adın<input id="name" maxlength="20" autocomplete="nickname" required placeholder="Arkadaşların seni bu adla görür"></label>
+    <label id="newname">Oda adı (istersen)<input id="rname" maxlength="30" autocomplete="off" placeholder="Mesela: Cuma gecesi"></label>
     <button class="main" id="go">Yeni oda kur</button>
     <div id="other">
       <label>Oda kodun varsa<span class="pair"><input id="code" autocomplete="off" autocapitalize="characters" placeholder="Kod veya oda linki"><button class="quiet" type="button" id="join">Odaya gir</button></span></label>
     </div>
+    <div id="mine" hidden><p style="font-weight:500;margin-bottom:6px">Odaların</p><ul class="rlist"></ul></div>
   </form>
   <span></span>
 </main>
 
 <div id="room" hidden>
   <header>
-    <span class="logo">Aux kimde?</span>
+    <button class="logo" id="home" title="Ana sayfa">Aux kimde?</button>
+    <button class="quiet" id="roomname" aria-expanded="false" aria-controls="rooms" title="Odalar"><span></span><svg viewBox="0 0 24 24"><path d="M5 8l7 8 7-8z"/></svg></button>
+    <div id="rooms" hidden><label>Bu odanın adı<input id="rename" maxlength="30" autocomplete="off" placeholder="Herkes bu adı görür"></label><ul class="rlist"></ul><button class="main" id="newroom">Yeni oda kur</button></div>
     <div id="people" aria-label="Odadakiler"></div>
     <div id="link"><span class="dot" id="dot"></span><span id="net" class="soft">Bağlanıyor</span></div>
     <button class="main" id="share">Oda linkini kopyala</button>
@@ -170,9 +198,10 @@ details ol{margin:8px 0;padding-left:20px}
         <button class="ico" id="loop" aria-label="Liste bitince başa dön" title="Liste bitince başa dön"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
         <div id="vol"><button class="ico" id="mute" aria-label="Sadece bende sustur" title="Sadece bende sustur"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9z"/><path id="waves" d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><input type="range" id="volume" min="0" max="100" aria-label="Benim ses seviyem"></div>
       </div>
+      <p id="keys" class="soft">Kısayollar: boşluk durdurur, N geçer, V sesle arar, / yazarak arar. YouTube linkini sayfanın herhangi bir yerine yapıştırabilir ya da sürükleyebilirsin.</p>
     </section>
     <section id="side" aria-label="Sıra">
-      <form id="add"><input id="q" autocomplete="off" enterkeyhint="search" aria-label="YouTube linki yapıştır veya şarkı ara" placeholder="YouTube linki yapıştır veya şarkı ara"><button class="main">Ekle</button></form>
+      <form id="add"><input id="q" autocomplete="off" enterkeyhint="search" aria-label="YouTube linki yapıştır veya şarkı ara" placeholder="YouTube linki yapıştır veya şarkı ara"><button class="main">Ara</button></form>
       <div id="voice">
         <button class="quiet" type="button" id="mic" title="Kısayol: V tuşu"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11h2a4 4 0 008 0h2a6 6 0 01-5 5.900V21h-2v-4.100A6 6 0 016 11z"/></svg><span id="mictext">Şarkıyı söyle</span></button>
         <button class="quiet" type="button" id="hands" aria-pressed="false" title="Sayfa sürekli dinler, sadece 'müzik' diye başlayan cümlelere uyar">Eller serbest</button>
@@ -181,7 +210,8 @@ details ol{margin:8px 0;padding-left:20px}
       <p id="heard" class="soft" role="status"></p>
       <div id="found" hidden>
         <p id="why" hidden></p>
-        <div id="hits"></div>
+        <div id="saved"></div>
+        <div id="hits" class="hits"></div>
         <p id="nokey" hidden><a id="ytlink" target="_blank" rel="noopener"></a><br><span class="soft">Açılan sekmeden şarkının linkini kopyala, yukarıya yapıştır.</span></p>
         <details id="keybox" hidden><summary>Aramayı doğrudan burada yapmak istiyorum</summary>
           <ol class="soft"><li><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud'da</a> YouTube Data API v3'ü etkinleştir (ücretsiz).</li><li>Kimlik Bilgileri bölümünden bir API anahtarı oluştur. Anahtarı bu sitenin adresiyle ve sadece bu API ile sınırla.</li><li>Anahtarı buraya yapıştır. Bir kişinin yapması yeter, odadaki herkes arayabilir ve sesle şarkı ekleyebilir.</li></ol>
@@ -189,7 +219,7 @@ details ol{margin:8px 0;padding-left:20px}
         </details>
         <button class="quiet" type="button" id="closef">Kapat</button>
       </div>
-      <div class="head"><h2 id="count">Sıra</h2><button class="quiet" id="copyall">Listeyi kopyala</button><button class="quiet" id="clear">Temizle</button></div>
+      <div class="head"><h2 id="count">Sıra</h2><button class="quiet" id="keep" title="Bu listeyi sakla, istediğin odada aç">Kaydet</button><button class="quiet" id="copyall" title="Bütün linkleri kopyala">Kopyala</button><button class="quiet" id="clear">Temizle</button></div>
       <ul id="list"></ul>
       <p id="empty">Şarkı linkini, bir YouTube çalma listesinin linkini ya da alt alta birkaç linki birden yapıştırabilirsin.</p>
     </section>
@@ -198,7 +228,7 @@ details ol{margin:8px 0;padding-left:20px}
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="said" hidden><div class="card">
   <canvas id="wave" aria-hidden="true"></canvas>
   <p id="said" role="status"></p><p id="sub"></p>
-  <div id="got" hidden><img alt=""><span></span></div>
+  <div id="got" class="hits" hidden></div>
   <div id="acts"></div>
   <label id="pickmic" hidden>Mikrofon<select id="mics"></select></label>
 </div></div>
@@ -230,7 +260,10 @@ const ICON = { play: 'M7 4v16l13-8z', pause: 'M6 4h4v16H6zM14 4h4v16h-4z', up: '
 // "Ömer'de", "Ahmet'te", "Ayla'da"
 const at = name => { const s = name.toLocaleLowerCase('tr'), v = (s.match(/[aıoueiöü]/g) || []).pop() || 'e'; return name + "'" + (/[fstkçşhp]$/.test(s) ? 't' : 'd') + ('aıou'.includes(v) ? 'a' : 'e'); };
 const tint = s => ['#ffd84a', '#ff8fb1', '#ffb27a', '#f7c6ff', '#b9e4ff', '#fff3c4'][[...s].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % 6];
-let toastT; const toast = t => { $('toast').textContent = t; $('toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), 3200); };
+let toastT; const toast = (t, act) => {   // act: ['Geri al', fn]
+  const b = $('toast'); b.textContent = t; b.classList.toggle('act', !!act); if (act) { const x = el('button', '', act[0]); x.onclick = () => { b.classList.remove('show'); act[1](); }; b.append(x); }
+  b.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => b.classList.remove('show'), act ? 6500 : 3200);
+};
 
 /* ---------- Ortak saat: herkesin bilgisayar saati biraz farklı olabilir ---------- */
 let skew = 0, clockOk = false;
@@ -278,21 +311,22 @@ const save = () => store.set('room:' + room, S);
 /* ---------- Bağlantı ---------- */
 const me = { id: rnd(10), name: store.get('name', '') };
 const peers = {}; let nets = [], key, topic, pubT, ready = false;
+let epoch = 0, beat;   // epoch: oda değişince eski odanın geç kalan cevapları yok sayılır
 async function keys(code) {
   const enc = new TextEncoder(), base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
   const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('aux-kimde-1'), iterations: 150000 }, base, 384));
-  key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']);
-  topic = 'auxkimde/' + [...bits.slice(32)].map(b => b.toString(16).padStart(2, '0')).join('');
+  return [await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']), 'auxkimde/' + [...bits.slice(32)].map(b => b.toString(16).padStart(2, '0')).join('')];
 }
 async function send(msg, retain) {
-  if (!key) return;
-  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(msg))));
+  if (!key) return; const k = key, to = topic, list = nets;
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify(msg))));
   const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
-  for (const c of nets) if (c.connected) c.publish(topic + (retain ? '/s' : '/p'), out, { retain: !!retain, qos: retain ? 1 : 0 });
+  for (const c of list) if (c.connected) c.publish(to + (retain ? '/s' : '/p'), out, { retain: !!retain, qos: retain ? 1 : 0 });
 }
 const later = ms => { clearTimeout(pubT); pubT = setTimeout(() => { pubT = 0; send({ k: 's', s: S }, true); }, ms); };
-async function receive(buf) {
-  let m; try { buf = new Uint8Array(buf); m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12)))); } catch { return; }
+async function receive(buf, ep) {
+  let m; if (ep !== epoch) return; try { buf = new Uint8Array(buf); m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12)))); } catch { return; }
+  if (ep !== epoch) return;
   if (m.k === 's' && m.s) {
     const n = S.play.n, theirs = canon(m.s);
     if (merge(m.s)) {
@@ -311,20 +345,27 @@ async function receive(buf) {
 let first = true;
 const hello = () => { send({ k: 'hi', id: me.id, name: me.name, first }); };
 function connect(isNew) {
-  const net = () => { const n = nets.filter(c => c.connected).length; $('dot').classList.toggle('ok', n > 0); $('net').textContent = n ? 'Bağlı' : 'Bağlanıyor'; };
+  const ep = epoch, here = () => ep === epoch;
+  const net = () => { if (!here()) return; const n = nets.filter(c => c.connected).length; $('dot').classList.toggle('ok', n > 0); $('net').textContent = n ? 'Bağlı' : 'Bağlanıyor'; };
   nets = RELAYS.map(url => {
     const u = new URL(url), login = u.username ? { username: u.username, password: u.password } : {}; u.username = u.password = '';
     const c = mqtt.connect(u.href, { ...login, reconnectPeriod: 4000, connectTimeout: 12000, keepalive: 50, clean: true, clientId: 'aux' + rnd(14) });
-    c.on('connect', () => { net(); c.subscribe([topic + '/s', topic + '/p'], { qos: 1 }, () => {
-      hello(); setTimeout(() => { first = false; }, 1500);
-      setTimeout(() => { if (!ready) begin(); later(50); }, isNew ? 100 : 2500);   // cevap yoksa oda boş demektir
+    c.on('connect', () => { if (!here()) return; net(); c.subscribe([topic + '/s', topic + '/p'], { qos: 1 }, () => {
+      if (!here()) return; hello(); setTimeout(() => { if (here()) first = false; }, 1500);
+      setTimeout(() => { if (!here()) return; if (!ready) begin(); later(50); }, isNew ? 100 : 2500);   // cevap yoksa oda boş demektir
     }); });
-    c.on('message', (t, b) => receive(b)); c.on('close', net); c.on('error', () => {});
+    c.on('message', (t, b) => receive(b, ep)); c.on('close', net); c.on('error', () => {});
     return c;
   });
-  setTimeout(() => { if (!ready) { begin(); if (!nets.some(c => c.connected)) toast('Bağlantı kurulamadı. Ağ bu bağlantıyı engelliyor olabilir.'); } }, 14000);
-  setInterval(() => { hello(); for (const id in peers) if (Date.now() - peers[id].seen > 80000) { delete peers[id]; drawPeople(); } }, 15000);
-  addEventListener('pagehide', () => send({ k: 'bye', id: me.id }));
+  setTimeout(() => { if (here() && !ready) { begin(); if (!nets.some(c => c.connected)) toast('Bağlantı kurulamadı. Ağ bu bağlantıyı engelliyor olabilir.'); } }, 14000);
+  beat = setInterval(() => { hello(); for (const id in peers) if (Date.now() - peers[id].seen > 80000) { delete peers[id]; drawPeople(); } }, 15000);
+}
+addEventListener('pagehide', () => { if (room) send({ k: 'bye', id: me.id }); });
+function leave() {   // odadan çık, oynatıcı ve sayfa açık kalır
+  if (pubT) { clearTimeout(pubT); pubT = 0; send({ k: 's', s: S }, true); }
+  send({ k: 'bye', id: me.id }); const old = nets; setTimeout(() => old.forEach(c => c.end(true)), 600);
+  epoch++; nets = []; key = null; clearInterval(beat); for (const id in peers) delete peers[id]; ready = false; loaded = ''; doneN = -1; sig = ''; bin = []; first = true;
+  if (ytReady) yt.stopVideo(); if (mode === 'hands') listen(''); resume = false; closeTalk(); $('found').hidden = $('rooms').hidden = true; $('q').value = '';
 }
 function begin() { ready = true; keyring(); draw(); apply(); }
 // Arama anahtarı bir kez girilince bu cihazda hatırlanır, yeni odalara kendiliğinden taşınır.
@@ -398,21 +439,32 @@ function addSongs(list, right, quiet) {   // [{v,t}], right: beklemeden hemen ç
   const have = songs(), room4 = MAX_SONGS - have.length; if (list.length > room4) { list = list.slice(0, Math.max(0, room4)); toast('Sıra en fazla ' + MAX_SONGS + ' şarkı alıyor.'); }
   if (!list.length) return;
   let o = have.length ? have.at(-1).o : 0, firstU;
-  for (const s of list) { const u = rnd(8); firstU ||= u; S.items[u] = { v: s.v, t: s.t || '', by: me.name, o: ++o, ts: now() }; }
+  for (const s of list) { const u = rnd(8); firstU ||= u; S.items[u] = { v: s.v, t: s.t || '', by: me.name, o: ++o, ts: now(), ...(s.l ? { l: s.l } : {}) }; }
+  recent(list);
   commit(); titles();
   if (right || !cur() || S.play.end) setPlay({ cur: firstU, on: true, pos: 0, at: now() + 500, a: right ? 'pick' : '' });
   else if (!quiet && room4 >= list.length) toast(list.length > 1 ? list.length + ' şarkı eklendi' : 'Sıraya eklendi' + (list[0].t ? ': ' + list[0].t : ''));
   return firstU;
 }
+const recent = l => { l = l.filter(i => i.t); if (l.length) store.set('recent', [...l.slice(0, 10).map(({ v, t, c, l }) => ({ v, t, c, l })), ...store.get('recent', []).filter(x => !l.some(i => i.v === x.v))].slice(0, 24)); };
+const apiKey = () => S.cfg.key || API_KEY;
+const secs = d => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || '') || []; return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0); };
+async function details(ids) {   // {v: {t, l, ok}} — 50 video tek istek, arama hakkından yemez
+  const out = {}; for (let i = 0; i < ids.length; i += 50) {
+    const r = await (await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part: 'snippet,contentDetails,status', id: ids.slice(i, i + 50).join(), key: apiKey() }))).json(); if (r.error) throw r.error;
+    for (const x of r.items || []) out[x.id] = { t: x.snippet.title.slice(0, 120), l: secs(x.contentDetails.duration), ok: x.status?.embeddable !== false };
+  } return out;
+}
 let naming = false; async function titles() {
-  if (naming) return; naming = true;
-  const todo = Object.keys(S.items).filter(u => { const i = S.items[u]; return !i.d && !i.t && i.by === me.name; });
-  await Promise.all([0, 1, 2, 3].map(async () => { for (let u; (u = todo.shift());) {
+  if (naming) return; naming = true; const ep = epoch, need = i => i && !i.d && i.by === me.name && (!i.t || (apiKey() && i.l == null)), todo = Object.keys(S.items).filter(u => need(S.items[u])), put = (u, x) => { if (ep === epoch && S.items[u] && !S.items[u].d) S.items[u] = { ...S.items[u], ...x, ts: Math.max(now(), S.items[u].ts + 1) }; };
+  let left = todo;
+  if (apiKey() && todo.length) try { const d = await details([...new Set(todo.map(u => S.items[u].v))]); if (ep === epoch) { for (const u of todo) { const x = d[S.items[u]?.v]; put(u, x ? { t: x.t, l: x.l, ...(x.ok ? {} : { x: 1 }) } : { t: S.items[u]?.t || 'Bu video artık yok', l: 0, x: 1 }); } commit(); recent(todo.map(u => S.items[u])); } left = []; } catch { left = todo.filter(u => !S.items[u].t); }
+  await Promise.all([0, 1, 2, 3].map(async () => { for (let u; ep === epoch && (u = left.shift());) {
     const w = encodeURIComponent('https://www.youtube.com/watch?v=' + S.items[u].v); let t;
     for (const url of ['https://www.youtube.com/oembed?format=json&url=' + w, 'https://noembed.com/embed?url=' + w]) { try { t = (await (await fetch(url)).json()).title; } catch {} if (t) break; }
-    if (S.items[u] && !S.items[u].d) setItem(u, { t: String(t || 'Adı alınamadı').slice(0, 120) });
+    if (ep === epoch) { put(u, { t: String(t || 'Adı alınamadı').slice(0, 120) }); commit(); }
   } }));
-  naming = false; if (Object.values(S.items).some(i => !i.d && !i.t && i.by === me.name)) titles();
+  naming = false; if (ep !== epoch || Object.values(S.items).some(i => i && !i.d && !i.t && i.by === me.name)) titles();
 }
 async function openList(id) {   // YouTube çalma listesindeki videoları çıkar
   await ytApi; const box = el('div'); box.style.cssText = 'position:absolute;left:-9999px;top:0;width:200px;height:200px'; const d = el('div'); box.append(d); document.body.append(box);
@@ -421,6 +473,7 @@ async function openList(id) {   // YouTube çalma listesindeki videoları çıka
 }
 const vid = s => (s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})(?![\w-])/) || [])[1];
 async function submit(text) {
+  const ep = epoch;
   const parts = text.split(/\s+/).filter(p => /youtu\.?be/i.test(p)), out = [];
   if (!parts.length) return /^https?:\/\//.test(text) ? toast('Şimdilik sadece YouTube ve YouTube Music linkleri çalışıyor.') : search(text);
   $('q').value = '';
@@ -428,34 +481,57 @@ async function submit(text) {
     const v = vid(p), l = (p.match(/[?&]list=([\w-]+)/) || [])[1];
     if (v) out.push({ v }); else if (l) { toast('Çalma listesi açılıyor'); const ids = await openList(l); if (ids.length) out.push(...ids.map(v => ({ v }))); else toast('Bu liste açılamadı. Gizli olabilir, YouTube\'da "Liste dışı" veya "Herkese açık" yap.'); }
   }
-  if (out.length) addSongs(out); else if (!parts.some(p => /[?&]list=/.test(p))) toast('Linkte bir video bulamadım.');
+  if (ep !== epoch) return; if (out.length) addSongs(out); else if (!parts.some(p => /[?&]list=/.test(p))) toast('Linkte bir video bulamadım.');
 }
-const found = new Map();
-async function lookup(q, music) {   // [{v,t,c}]
-  const id = q.toLocaleLowerCase('tr') + (music ? '|m' : ''); if (found.has(id)) return found.get(id);   // aynı arama günlük hakkı ikinci kez harcamasın
-  const p = { part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: 8, regionCode: 'TR', q, key: S.cfg.key || API_KEY }; if (music) p.videoCategoryId = 10;
+const found = store.get('found', {}), WEEK = 7 * 864e5;   // aynı arama günlük hakkı ikinci kez harcamasın
+async function lookup(q, any) {   // [{v,t,c}] önce müzik, yoksa her şey
+  const id = q.toLocaleLowerCase('tr').trim(); if (!any && found[id] && Date.now() - found[id].at < WEEK) return found[id].l;
+  const p = { part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: 8, regionCode: 'TR', q, key: apiKey() }; if (!any) p.videoCategoryId = 10;
   const r = await (await fetch('https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams(p))).json(); if (r.error) throw r.error;
   const plain = s => new DOMParser().parseFromString(s, 'text/html').body.textContent;
   let l = (r.items || []).filter(i => i.id?.videoId).map(i => ({ v: i.id.videoId, t: plain(i.snippet.title).slice(0, 120), c: plain(i.snippet.channelTitle) }));
-  if (!l.length && music) l = await lookup(q); found.set(id, l); return l;
+  if (any) return l; if (!l.length) l = await lookup(q, true);
+  if (l.length) { found[id] = { at: Date.now(), l }; const k = Object.keys(found).sort((a, b) => found[b].at - found[a].at); for (const x of k.slice(80)) delete found[x]; store.set('found', found); }
+  return l;
 }
-let asked = 0;
-async function search(q, voice, quiet) {   // voice: '' yazıyla, 'add' sesle sıraya, 'now' sesle hemen çal
-  const k = S.cfg.key || API_KEY, turn = ++asked; $('found').hidden = false; $('hits').replaceChildren(); $('why').hidden = true; $('nokey').hidden = $('keybox').hidden = !!k;
+/* Sonuç listesi: hiçbir şey kendiliğinden eklenmez, seçen eklenir */
+let marks = [], shown = [], shownAt = 0;
+function add1(i, right) {
+  const q = songs().find(x => x.v === i.v && !x.x);
+  if (right) return q ? setPlay({ cur: q.u, on: true, pos: 0, at: now() + 500, a: 'pick' }) : addSongs([i], true);
+  if (q) return toast('Bu şarkı zaten sırada', ['Yine de ekle', () => addSongs([i])]);
+  addSongs([i]);
+}
+function results(box, l, right) {
+  shown = l; shownAt = Date.now(); marks = [];
+  box.replaceChildren(...l.map(i => {
+    const r = el('div', 'hit'), b = el('button', 'pick'), im = el('img'), w = el('span'), sm = el('small'), p = el('button', 'ico'); b.type = p.type = 'button';
+    im.alt = ''; im.loading = 'lazy'; im.src = 'https://i.ytimg.com/vi/' + i.v + '/mqdefault.jpg'; w.append(el('b', '', i.t), sm); b.append(im, w); b.onclick = () => add1(i, right);
+    p.append(icon(ICON.play)); p.title = 'Hemen çal'; p.setAttribute('aria-label', 'Hemen çal: ' + i.t); p.onclick = () => add1(i, true);
+    const mark = () => { const q = songs().find(x => x.v === i.v); r.classList.toggle('in', !!q); sm.textContent = [q ? q.u === S.play.cur ? 'Çalıyor' : 'Sırada' : '', i.c, i.l ? mmss(i.l) : ''].filter(Boolean).join(' · '); }; mark(); marks.push(mark);
+    r.append(b, p); return r;
+  }));
+  const ask = l.filter(i => i.l == null); if (ask.length && apiKey()) details(ask.map(i => i.v)).then(d => { for (const i of ask) i.l = d[i.v]?.l || 0; marks.forEach(f => f()); store.set('found', found); }).catch(() => {});
+}
+async function find(q) {   // {l} | {nokey} | {error}
+  if (!apiKey()) return { nokey: true };
+  try { return { l: await lookup(q) }; }
+  catch (e) { return { error: /quota|rateLimit/i.test(JSON.stringify(e.errors || e.status || '')) ? 'Bugünkü ücretsiz arama hakkı bitti. Link yapıştırarak eklemeye devam edebilirsin.' : e.code ? 'Arama çalışmadı. API anahtarını ve site kısıtlamasını kontrol et.' : 'Aramaya ulaşılamadı. İnternetini kontrol edip tekrar dene.' }; }
+}
+let asked = 0, hinting = false;
+const waiting = () => [1, 2, 3].map(() => el('div', 'wait'));
+async function search(q) {
+  const turn = ++asked; hinting = false; $('found').hidden = false; $('saved').replaceChildren(); $('why').hidden = $('nokey').hidden = $('keybox').hidden = true; $('hits').replaceChildren(...waiting());
   $('ytlink').textContent = `YouTube'da "${q}" ara`; $('ytlink').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
-  if (!k) { if (voice) { $('why').textContent = 'Söylediğin şarkıyı kendiliğinden bulup eklemem için bir kerelik ücretsiz arama anahtarı gerekiyor.'; $('why').hidden = false; $('keybox').open = true; } return { nokey: true }; }
-  $('hits').textContent = 'Aranıyor';
-  try {
-    const l = await lookup(q, voice); if (turn !== asked && !voice) return;
-    let u; if (voice && l.length) { u = addSongs([l[0]], voice === 'now', quiet); $('why').textContent = `"${q}" için ilk sonucu ${voice === 'now' ? 'çalıyorum' : 'ekledim'}. Yanlışsa sıradan sil, doğrusunu buradan seç.`; $('why').hidden = false; }
-    if (turn !== asked) return { u, song: l[0] };
-    $('hits').replaceChildren(...l.map((i, n) => { const b = el('button'), im = el('img'), w = el('span', '', i.t); b.type = 'button'; im.alt = ''; im.src = 'https://i.ytimg.com/vi/' + i.v + '/default.jpg'; w.append(el('small', '', i.c)); b.append(im, w); b.disabled = !!voice && !n; b.onclick = () => { b.disabled = true; addSongs([i]); }; return b; }));
-    if (!l.length) $('hits').textContent = `"${q}" için sonuç çıkmadı. Sanatçı adıyla birlikte dene.`;
-    return { u, song: l[0] };
-  } catch (e) {
-    $('hits').textContent = /quota|rateLimit/i.test(JSON.stringify(e.errors || e.status || '')) ? 'Bugünkü ücretsiz arama hakkı bitti. Link yapıştırarak eklemeye devam edebilirsin.' : e.code ? 'Arama çalışmadı. API anahtarını ve site kısıtlamasını kontrol et.' : 'Aramaya ulaşılamadı. İnternetini kontrol edip tekrar dene.';
-    $('nokey').hidden = $('keybox').hidden = false; return { error: $('hits').textContent };
-  }
+  const r = await find(q); if (turn !== asked) return r;
+  if (r.l?.length) results($('hits'), r.l); else $('hits').textContent = r.nokey ? '' : r.error || `"${q}" için sonuç çıkmadı. Sanatçı adıyla birlikte dene.`;
+  $('nokey').hidden = !!r.l; $('keybox').hidden = !r.nokey && !/anahtar/.test(r.error || ''); return r;
+}
+function hints() {   // arama kutusu boşken: son eklenenler ve kayıtlı listeler
+  const l = store.get('recent', []).slice(0, 6), lists = store.get('lists', []); if (!l.length && !lists.length) return; asked++;
+  hinting = true; $('found').hidden = false; $('nokey').hidden = $('keybox').hidden = true; $('why').hidden = false; $('why').textContent = lists.length ? 'Kayıtlı listelerin ve son eklediklerin' : 'Son eklediklerin';
+  $('saved').replaceChildren(...lists.map(x => { const s = el('span'), a = el('button', '', x.n + ' (' + x.s.length + ')'), d = el('button', 'ico'); a.type = d.type = 'button'; a.title = 'Bu listeyi sıraya ekle'; a.onclick = () => { addSongs(x.s.map(i => ({ ...i }))); $('found').hidden = true; }; d.append(icon(ICON.del)); d.title = 'Kayıtlı listeyi sil'; d.setAttribute('aria-label', 'Kayıtlı listeyi sil: ' + x.n); d.onclick = () => { store.set('lists', store.get('lists', []).filter(y => y.n !== x.n)); hints(); if (!store.get('lists', []).length) $('saved').replaceChildren(); toast('Liste silindi', ['Geri al', () => { store.set('lists', [x, ...store.get('lists', [])]); if (hinting) hints(); }]); }; s.append(a, d); return s; }));
+  results($('hits'), l);
 }
 
 /* ---------- Sesli komut ----------
@@ -478,6 +554,8 @@ function drawMic() {
 function understand(raw) {
   const text = raw.replace(/[.,!?"“”]+(?=\s|$)|^["“”]/g, ' ').replace(/\s+/g, ' ').trim(), s = text.toLocaleLowerCase('tr'); if (!s) return null;
   const is = re => re.test(s);
+  const nth = s.match(/^(?:(ilk|birinci|bir|1)|(ikinci|iki|2)|(üçüncü|üç|3)|(dördüncü|dört|4)|(beşinci|beş|5))(?:si|sı|sini|sını|yi|yı|ü|i)?(?: şarkı| şarkıyı)?(?: ekle| çal| olsun)?$/);
+  if (nth && shown.length && Date.now() - shownAt < 9e4) { const i = shown[nth.slice(1).findIndex(Boolean)]; if (i) { add1(i, / çal$/.test(s)); return { done: 'Eklendi: ' + i.t }; } }
   if (is(/^(bu |bunu |şarkıyı |bu şarkıyı )?(geç|atla|sonraki|sıradaki|next|skip)( şarkı| şarkıya geç| şarkıyı çal)?$/)) { if (cur()) step(1, 'next'); return { done: 'Sonraki şarkı' }; }
   if (is(/^(önceki|geri al|previous)( şarkı| şarkıya dön| şarkıyı çal)?$/)) { if (cur()) step(-1, 'prev'); return { done: 'Önceki şarkı' }; }
   if (is(/^(müziği |şarkıyı )?(dur|durdur|duraklat|stop|pause)$/)) { if (cur() && S.play.on) toggle(); return { done: 'Durdu' }; }
@@ -502,12 +580,12 @@ function wave() {   // konuştukça titreyen aux kablosu
   g.beginPath(); g.moveTo(end + 98, m - 10); g.quadraticCurveTo(end + 116, m - 6, end + 116, m); g.quadraticCurveTo(end + 116, m + 6, end + 98, m + 10); g.fill();
   g.fillStyle = '#2b0d18'; g.fillRect(end + 62, m - 8, 4, 16); g.fillRect(end + 80, m - 8, 4, 16);
 }
-function sheet(said, sub = '', acts = [['Vazgeç', closeTalk]], extra = {}) {
+function sheet(said, sub = '', acts = [['Vazgeç', closeTalk]], extra = {}) {   // extra.list: sonuçlar
   clearTimeout(sheetT); if ($('sheet').hidden) { $('sheet').hidden = false; waveOn = !matchMedia('(prefers-reduced-motion:reduce)').matches; wave(); }
-  $('said').textContent = said; $('sub').textContent = sub; $('sub').hidden = !sub; $('wave').hidden = !!extra.song;
-  $('got').hidden = !extra.song; if (extra.song) { $('got').querySelector('img').src = 'https://i.ytimg.com/vi/' + extra.song.v + '/mqdefault.jpg'; $('got').querySelector('span').textContent = extra.song.t; }
+  $('said').textContent = said; $('sub').textContent = sub; $('sub').hidden = !sub; $('wave').hidden = !!extra.list;
+  $('got').hidden = !extra.list; if (extra.list) results($('got'), extra.list, extra.right);
   $('pickmic').hidden = !extra.mics || $('mics').options.length < 2;
-  const key = acts.map(a => a[0]).join(); if ($('acts').dataset.k !== key || extra.song) { $('acts').dataset.k = key; $('acts').replaceChildren(...acts.map(([t, f, c]) => { const b = el('button', c || '', t); b.type = 'button'; b.onclick = f; return b; })); $('acts').firstChild?.focus({ preventScroll: true }); }
+  const key = acts.map(a => a[0]).join(); if ($('acts').dataset.k !== key) { $('acts').dataset.k = key; $('acts').replaceChildren(...acts.map(([t, f, c]) => { const b = el('button', c || '', t); b.type = 'button'; b.onclick = f; return b; })); $('acts').firstChild?.focus({ preventScroll: true }); }
   if (extra.bye) sheetT = setTimeout(closeTalk, extra.bye);
 }
 const again = [['Tekrar söyle', () => talk(), 'main'], ['Kapat', () => closeTalk()]];
@@ -533,9 +611,11 @@ async function talk() {
       n === 'NotAllowedError' ? 'Adres çubuğunun solundaki simgeye tıkla, Mikrofon\'u aç, sonra tekrar dene. Orada açıksa Windows Ayarları > Gizlilik > Mikrofon\'a bak.' : n === 'NotFoundError' ? 'Bir mikrofon veya kulaklık tak, tekrar dene.' : 'Başka bir program mikrofonu tek başına kullanıyor olabilir. (' + (n || e) + ')', again);
   }
   clearTimeout(w); if (!mine()) return stream.getTracks().forEach(t => t.stop());
+  if (CLOUD) fetch(CLOUD).catch(() => {});   // bağlantıyı şimdiden aç
   const me2 = live = { stream, sr: null, srText: '', srDead: true }; micList(stream);
   const ctx = me2.ctx = new AudioContext(); ctx.resume(); const src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(2048, 1, 1), mute = ctx.createGain(); mute.gain.value = 0; src.connect(node); node.connect(mute); mute.connect(ctx.destination);
-  const pcm = [], step2 = 2048 / ctx.sampleRate; let time = 0, noise = 0, loud = 0, quiet = 0, spoke = false, peak = 0, over = false;
+  const pcm = [], step2 = 2048 / ctx.sampleRate; let time = 0, noise = 0, loud = 0, quiet = 0, spoke = false, peak = 0, over = false, from = -1, early = null;
+  const solve = () => { const ac = new AbortController(), j = { ac }; j.p = transcribe(pcm.slice(Math.max(0, from - 8)), ctx.sampleRate, ac).then(t => ({ t }), e => ({ e })); return j; };
   const show = () => { if (!over && mine()) sheet(me2.srText || 'Şarkının adını söyle', me2.srText ? '' : time > 3 && peak < 0.004 ? 'Mikrofonundan hiç ses gelmiyor. Aşağıdan başka bir mikrofon seç.' : 'Mesela "Tarkan Kuzu Kuzu" ya da "sonraki şarkı"', [['Vazgeç', closeTalk], ['Bitti', () => stop()]], { mics: true }); };
   const finish = t => { if (over !== 'done' && mine()) { over = 'done'; hush(); heard(t, id); } };
   const stop = async () => {   // konuşma bitti
@@ -544,7 +624,7 @@ async function talk() {
     sheet(me2.srText || 'Anlamaya çalışıyorum', '');
     if (!me2.srDead) { try { me2.sr.stop(); } catch {} for (let i = 0; i < 10 && over !== 'done' && !me2.srDead && mine(); i++) await new Promise(r => setTimeout(r, 100)); }
     if (over === 'done' || !mine()) return; if (me2.srText) return finish(me2.srText);
-    try { const t = await transcribe(pcm, ctx.sampleRate); if (mine()) t ? finish(t) : (hush(), mode = '', drawMic(), sheet('Anlayamadım', 'Sanatçıyı ve şarkıyı birlikte söylemeyi dene.', again, { mics: true })); }
+    try { const { t, e } = await (early || solve()).p; if (e) throw e; if (mine()) t ? finish(t) : (hush(), mode = '', drawMic(), sheet('Anlayamadım', 'Sanatçıyı ve şarkıyı birlikte söylemeyi dene.', again, { mics: true })); }
     catch (e) { if (!mine()) return; hush(); mode = ''; drawMic(); sheet('Ses tanıma çalışmadı', String(e.message || e).slice(0, 160), again); }
   };
   node.onaudioprocess = e => {
@@ -552,8 +632,9 @@ async function talk() {
     levels.push(Math.min(1, rms * 9)); levels.shift();
     if (time < 0.3) { noise = Math.max(noise, rms); return; }
     const talking = rms > Math.max(0.01, Math.min(noise, 0.03) * 2.2);
-    if (talking) { loud += step2; quiet = 0; if (loud > 0.12) spoke = true; } else { quiet += step2; if (quiet > 0.25) loud = 0; noise = noise * 0.97 + rms * 0.03; }
-    if ((spoke && quiet > 1.1) || time > 10 || (!spoke && !me2.srText && time > 7)) stop(); else if (Math.floor(time / step2) % 10 === 0) show();
+    if (talking) { if (from < 0) from = pcm.length; loud += step2; quiet = 0; if (loud > 0.12) spoke = true; if (early) { early.ac.abort(); early = null; } } else { quiet += step2; if (quiet > 0.25) { loud = 0; if (!spoke) from = -1; } noise = noise * 0.97 + rms * 0.03; }
+    if (spoke && quiet > 0.32 && !early && me2.srDead && CLOUD) { const j = early = solve(); j.p.then(r => { if (early === j && !over && r.t && quiet > 0.5) stop(); }); }   // daha susarken çözmeye başla
+    if ((spoke && quiet > (me2.srDead ? 0.85 : 1.1)) || time > 10 || (!spoke && !me2.srText && time > 7)) stop(); else if (Math.floor(time / step2) % 10 === 0) show();
   };
   show();
   if (srOk && !PHONE) {
@@ -575,14 +656,13 @@ function phoneTalk(id) {   // telefonda mikrofonu aynı anda iki yer kullanamaz;
   try { sr.start(); } catch (e) { err = String(e); sr.onend(); }
 }
 async function heard(t, id) {
-  mode = ''; drawMic(); const x = understand(t); if (!x) return sheet('Anlayamadım', '', again);
+  mode = ''; drawMic(); const x = understand(t); if (!x) return sheet('Anlayamadım', 'Sanatçıyı ve şarkıyı birlikte söylemeyi dene.', again);
   if (x.done) return sheet(x.done, '', [['Kapat', closeTalk]], { bye: 1300 });
-  sheet(x.q, 'YouTube\'da arıyorum'); const r = await search(x.q, x.now ? 'now' : 'add', true); if (id !== talkId) return;
-  if (r?.nokey) { closeTalk(); return $('found').scrollIntoView({ block: 'center' }); }
-  if (r?.error) return sheet('Arama çalışmadı', r.error, [['Kapat', closeTalk]]);
-  if (!r?.u) return sheet('Bulamadım', '"' + x.q + '" için sonuç çıkmadı.', again);
-  const playing = S.play.cur === r.u;
-  sheet(playing ? 'Çalıyor' : 'Sıraya eklendi', 'Duyduğum: ' + x.q, [...(playing ? [] : [['Hemen çal', () => { setPlay({ cur: r.u, on: true, pos: 0, at: now() + 500, a: 'pick' }); closeTalk(); }, 'main']]), ['Bir tane daha', () => talk()], ['Yanlış, sil', () => { if (S.play.cur === r.u) songs().length > 1 ? step(1, 'next') : setPlay({ cur: '', on: false, pos: 0, a: '' }); setItem(r.u, { d: 1 }); closeTalk(); $('found').scrollIntoView({ block: 'center' }); }]], { song: r.song, bye: 6000 });
+  sheet(x.q, 'YouTube\'da arıyorum'); const r = await find(x.q); if (id !== talkId) return;
+  if (r.nokey) { closeTalk(); $('q').value = x.q; search(x.q); $('keybox').open = true; return $('found').scrollIntoView({ block: 'center' }); }
+  if (r.error) return sheet('Arama çalışmadı', r.error, [['Kapat', closeTalk]]);
+  if (!r.l.length) return sheet('Bulamadım', '"' + x.q + '" için sonuç çıkmadı.', again);
+  sheet(x.q, x.now ? 'Çalmak istediğine bas' : 'Eklemek istediğine bas', [['Tekrar söyle', () => talk(), 'main'], ['Bitti', closeTalk]], { list: r.l, right: x.now });
 }
 async function micList(stream) {
   try {
@@ -593,14 +673,15 @@ async function micList(stream) {
 $('mics').onchange = e => { store.set('mic', e.target.value === 'default' ? '' : e.target.value); talk(); };
 
 /* Bulutta ses tanıma: kayıt 16 kHz WAV yapılıp gönderilir, metin döner. Kayıt saklanmaz. */
-async function transcribe(chunks, rate) {
+async function transcribe(chunks, rate, ac = new AbortController()) {
+  const slow = setTimeout(() => ac.abort(), 12000);
   if (!CLOUD) throw new Error('Bu tarayıcının ses tanıması yanıt vermedi. Chrome ile dene ya da şarkıyı yazarak ekle.');
   const n = chunks.reduce((a, c) => a + c.length, 0), off = new OfflineAudioContext(1, Math.ceil(n / rate * 16000), 16000), buf = off.createBuffer(1, n, rate); let o = 0; for (const c of chunks) { buf.copyToChannel(c, 0, o); o += c.length; }
   const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start(); const pcm = (await off.startRendering()).getChannelData(0); let top = 0; for (const v of pcm) top = Math.max(top, Math.abs(v)); const g = top > 0 ? 0.9 / top : 1;
   const wav = new DataView(new ArrayBuffer(44 + pcm.length * 2)), str = (at, t) => [...t].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)));
   str(0, 'RIFF'); wav.setUint32(4, 36 + pcm.length * 2, true); str(8, 'WAVEfmt '); wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true); wav.setUint32(24, 16000, true); wav.setUint32(28, 32000, true); wav.setUint16(32, 2, true); wav.setUint16(34, 16, true); str(36, 'data'); wav.setUint32(40, pcm.length * 2, true);
   pcm.forEach((v, i) => wav.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v * g)) * 32767, true));
-  const res = await fetch(CLOUD + '?lang=' + lang.slice(0, 2), { method: 'POST', body: wav.buffer, signal: AbortSignal.timeout(15000) }).catch(e => { throw new Error(e.name === 'TimeoutError' ? 'Ses tanıma çok uzun sürdü. Tekrar dene.' : 'Ses tanıma servisine ulaşılamadı. İnternetini kontrol et.'); });
+  const res = await fetch(CLOUD + '?lang=' + lang.slice(0, 2), { method: 'POST', body: wav.buffer, signal: ac.signal }).finally(() => clearTimeout(slow)).catch(e => { throw new Error(e.name === 'AbortError' ? 'Ses tanıma çok uzun sürdü. Tekrar dene.' : 'Ses tanıma servisine ulaşılamadı. İnternetini kontrol et.'); });
   const j = await res.json().catch(() => ({})); if (!res.ok) throw new Error(res.status === 429 ? 'Bugünkü ücretsiz ses tanıma hakkı doldu. Gece 03.00\'te yenilenir.' : j.error || 'Ses tanıma hata verdi (' + res.status + ').');
   const t = String(j.text || '').replace(/\[[^\]]*\]|\([^)]*\)|[♪*]/g, ' ').replace(/(.{2,}?)\1{3,}/g, '$1').replace(/\s+/g, ' ').trim();
   return /^(altyazı|izlediğiniz için|abone ol|thanks for watching|you$)/i.test(t) || !/[\p{L}\d]/u.test(t) ? '' : t;
@@ -613,7 +694,7 @@ function listen(m) {
   mode = m; drawMic(); if (!m) return say('');
   if (INAPP) { mode = ''; drawMic(); return say(NOMIC, true); }
   const r = rec = new SR(); let last = ''; r.lang = lang; r.interimResults = true; r.continuous = true;
-  const take = async t => { t = t.trim(); if (!WAKE.test(t)) return; const x = understand(t.replace(WAKE, '')); if (!x) return; if (x.done) return say('Tamam: ' + x.done); say('Duydum: ' + x.q); search(x.q, x.now ? 'now' : 'add'); };
+  const take = async t => { t = t.trim(); if (!WAKE.test(t)) return; const x = understand(t.replace(WAKE, '')); if (!x) return; if (x.done) return say('Tamam: ' + x.done); say('Duydum: ' + x.q + '. Seçmek için "Müzik, birinci" de.', true); search(x.q); };
   r.onresult = e => { fails = 0; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) { last = ''; take(t); } else { last = t; if (WAKE.test(t.trim())) say(t, true); } } };
   r.onerror = e => { if (e.error === 'no-speech' || e.error === 'aborted') return; if (e.error !== 'network' || ++fails > 3) { mode = ''; say(e.error === 'not-allowed' ? 'Mikrofon izni kapalı. Adres çubuğunun solundaki simgeden izin ver.' : 'Eller serbest bu tarayıcıda çalışmadı (' + e.error + '). "Şarkıyı söyle" düğmesini kullan.', true); } };
   r.onend = () => { if (rec !== r) return; rec = null; if (last) take(last); if (mode === 'hands') setTimeout(() => { if (mode === 'hands' && !rec) listen('hands'); }, 400 + fails * 1500); else drawMic(); };
@@ -638,10 +719,12 @@ function drawPlay() {
 }
 function draw() {
   const i = cur(), l = songs();
-  $('idle').hidden = !!i; $('title').textContent = i ? i.t || 'Yükleniyor' : ''; $('who').textContent = i ? 'Aux ' + at(i.by) : '';
+  $('idle').hidden = !!i; $('title').textContent = i ? i.t || 'Yükleniyor' : ''; $('who').textContent = i ? 'Aux ' + at(i.by) : ''; if (!i) { $('t0').textContent = $('t1').textContent = '0:00'; $('seek').value = 0; $('hint').hidden = true; }
   document.title = i ? (i.t || 'Aux') + ' · Aux kimde?' : 'Aux kimde?';
   $('shuf').setAttribute('aria-pressed', S.cfg.shuf); $('loop').setAttribute('aria-pressed', S.cfg.loop);
-  $('count').textContent = l.length ? 'Sırada ' + l.length + ' şarkı' : 'Sıra'; $('empty').hidden = l.length > 0; $('clear').hidden = $('copyall').hidden = !l.length;
+  const sum = l.every(i => i.l) ? Math.round(l.reduce((a, i) => a + i.l, 0) / 60) : 0, long = sum > 59 ? Math.floor(sum / 60) + ' sa ' + sum % 60 + ' dk' : sum + ' dk';
+  $('count').textContent = l.length ? l.length + ' şarkı' + (sum ? ', ' + long : '') : 'Sıra'; $('keep').hidden = !l.length; marks.forEach(f => f());
+  const name = roomName(); $('roomname').firstChild.textContent = name; if (room && remembered !== room + name) { remembered = room + name; remember(); } $('empty').hidden = l.length > 0; $('clear').hidden = $('copyall').hidden = !l.length;
   drawPlay(); drawPeople();
   const s = S.play.cur + canon(l); if (s === sig || dragging) return; sig = s;
   const focus = document.activeElement?.dataset?.f;
@@ -658,11 +741,16 @@ function row(i, k, l) {
     grip.onpointermove = m => { const rows = [...$('list').children]; to = rows.findIndex(r => { const b = r.getBoundingClientRect(); return m.clientY < b.top + b.height / 2; }); if (to < 0) to = rows.length; rows.forEach((r, n) => r.classList.toggle('over', n === to)); };
     grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = grip.onpointerup = grip.onpointercancel = null; dragging = false; sig = ''; if (to !== k && to !== k + 1) move(i.u, to); else draw(); };
   };
-  const song = el('button', 'song'); song.dataset.f = 's' + i.u; song.append(el('b', '', name), el('small', 'soft', i.x ? 'Burada çalınamıyor' : i.by)); song.title = 'Bunu çal'; song.onclick = () => { if (i.x) setItem(i.u, { x: 0 }); setPlay({ cur: i.u, on: true, pos: 0, at: now() + 500, a: 'pick' }); };
+  const song = el('button', 'song'); song.dataset.f = 's' + i.u; song.append(el('b', '', name), el('small', 'soft', i.x ? 'Burada çalınamıyor' : i.by + (i.l ? ' · ' + mmss(i.l) : ''))); song.title = 'Bunu çal'; song.onclick = () => { if (i.x) setItem(i.u, { x: 0 }); setPlay({ cur: i.u, on: true, pos: 0, at: now() + 500, a: 'pick' }); };
   li.append(grip, song);
   if (i.u !== S.play.cur) li.append(btn('ico', ICON.up, 'Sıradaki yap', () => { const c = songs().findIndex(x => x.u === S.play.cur); move(i.u, c + 1); toast('Sıradaki şarkı bu'); }, 'n'));
-  li.append(btn('ico', ICON.del, 'Sil', () => { const was = S.play.cur === i.u; if (was && l.length > 1) step(1, 'next'); setItem(i.u, { d: 1 }); if (was && l.length === 1) setPlay({ cur: '', on: false, pos: 0, a: '' }); }, 'd'));
+  li.append(btn('ico', ICON.del, 'Sil', () => drop([i.u], 'Silindi: ' + name), 'd'));
   return li;
+}
+function drop(us, msg) {   // sil, birkaç saniye geri alınabilir
+  const ep = epoch, was = S.play, old = us.map(u => [u, { ...S.items[u] }]), all = us.length === songs().length, hit = us.includes(was.cur);
+  if (hit && !all) step(1, 'next'); for (const u of us) S.items[u] = { d: 1, ts: Math.max(now(), S.items[u].ts + 1) }; if (hit && all) setPlay({ cur: '', on: false, pos: 0, a: '' }); else commit();
+  toast(msg, ['Geri al', () => { if (ep !== epoch) return; for (const [u, i] of old) S.items[u] = { ...i, ts: Math.max(now(), S.items[u].ts + 1) }; commit(); if (hit && all) setPlay({ cur: was.cur, on: was.on, pos: 0, a: '' }); }]);
 }
 function move(u, to) { const l = songs(), a = l.slice(0, to).filter(i => i.u !== u).at(-1), b = l.slice(to).find(i => i.u !== u); setItem(u, { o: a && b ? (a.o + b.o) / 2 : a ? a.o + 1 : b ? b.o - 1 : 1 }); }
 
@@ -676,41 +764,67 @@ $('seek').onchange = () => { seeking = false; if (cur()) setPlay({ pos: +$('seek
 const showVol = () => { $('volume').value = muted ? 0 : volume; $('waves').style.display = muted ? 'none' : ''; $('mute').setAttribute('aria-pressed', muted); };
 $('volume').value = volume; $('volume').oninput = e => { volume = +e.target.value; muted = false; store.set('vol', volume); if (ytReady) { yt.unMute(); setVol(); } showVol(); };
 $('mute').onclick = () => { muted = !muted; if (ytReady) muted ? yt.mute() : yt.unMute(); showVol(); };
-$('share').onclick = () => copy(location.href.split('#')[0] + '#' + room, 'Link kopyalandı, arkadaşlarına at');
+const invite = () => location.origin + location.pathname + '#' + room;
+$('share').onclick = () => PHONE && navigator.share ? navigator.share({ title: 'Aux kimde?', text: roomName() + ' odasına gel, şarkını ekle', url: invite() }).catch(() => {}) : copy(invite(), 'Link kopyalandı, arkadaşlarına at');
 $('copyall').onclick = () => copy(songs().map(i => 'https://youtu.be/' + i.v).join('\n'), 'Liste kopyalandı. Başka bir odada hepsini birden yapıştırabilirsin.');
-let sure; $('clear').onclick = () => {
-  if (!sure) { $('clear').textContent = 'Emin misin?'; sure = setTimeout(() => { sure = 0; $('clear').textContent = 'Temizle'; }, 3000); return; }
-  clearTimeout(sure); sure = 0; $('clear').textContent = 'Temizle'; for (const i of songs()) S.items[i.u] = { d: 1, ts: Math.max(now(), i.ts + 1) }; setPlay({ cur: '', on: false, pos: 0, a: '' });
-};
+$('clear').onclick = () => drop(songs().map(i => i.u), 'Sıra temizlendi');
+$('keep').onclick = () => { const n = roomName(), s = songs().filter(i => !i.x).map(({ v, t, l }) => ({ v, t, l })); store.set('lists', [{ n, s }, ...store.get('lists', []).filter(x => x.n !== n)].slice(0, 20)); toast('"' + n + '" listesi kaydedildi. Arama kutusuna tıklayınca görünür.'); };
 $('add').onsubmit = e => { e.preventDefault(); const t = $('q').value.trim(); if (t) submit(t); };
+$('q').onfocus = () => { if (!$('q').value.trim()) hints(); };
+$('q').oninput = () => { if (!$('q').value.trim()) hints(); else if (hinting) { hinting = false; $('found').hidden = true; } };
+document.addEventListener('pointerdown', e => { if (hinting && !e.target.closest('#found,#add,#toast')) { hinting = false; $('found').hidden = true; } if (!$('rooms').hidden && !e.target.closest('#rooms,#roomname')) toggleRooms(false); });
+document.addEventListener('paste', e => { if (!room || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const t = e.clipboardData.getData('text'); if (/youtu\.?be/i.test(t)) { e.preventDefault(); submit(t.trim()); } });
+document.addEventListener('dragover', e => { if (room && [...e.dataTransfer.types].some(t => /uri-list|text\/plain/.test(t))) e.preventDefault(); });
+document.addEventListener('drop', e => { if (!room) return; const t = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain'); e.preventDefault(); if (/youtu\.?be/i.test(t)) submit(t.trim()); else if (t) toast('Sadece YouTube linkleri ekleniyor.'); });
 $('q').onpaste = e => { const t = e.clipboardData.getData('text'); if (/youtu\.?be/i.test(t)) { e.preventDefault(); submit(t.trim()); } };
-$('closef').onclick = () => { $('found').hidden = true; };
+$('closef').onclick = () => { hinting = false; $('found').hidden = true; };
 $('keyform').onsubmit = e => { e.preventDefault(); const k = $('key').value.trim(); if (!k) return; setCfg({ key: k }); store.set('key', k); $('key').value = ''; toast('Kaydedildi. Artık şarkıyı söylemen yeter.'); $('keybox').open = false; if ($('q').value.trim()) search($('q').value.trim()); };
 addEventListener('keydown', e => {
-  if (!S || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const tag = e.target.tagName;
+  if (!S || !room || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const tag = e.target.tagName;
   if (e.code === 'Space' && !/^(INPUT|BUTTON|SUMMARY|A)$/.test(tag)) { e.preventDefault(); toggle(); }
-  if (e.code === 'KeyV' && tag !== 'INPUT' && tag !== 'SELECT' && $('sheet').hidden) $('mic').click();
+  const typing = /^(INPUT|SELECT)$/.test(tag) || !$('sheet').hidden || !room;
+  if (e.key === '/' && !typing) { e.preventDefault(); $('q').focus(); }
+  if (e.code === 'KeyN' && !typing && cur()) step(1, 'next');
+  if (e.code === 'KeyV' && room && tag !== 'INPUT' && tag !== 'SELECT' && $('sheet').hidden) $('mic').click();
 });
 
 /* ---------- Giriş ---------- */
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', clean = s => { const m = s.split('#').pop().toUpperCase().replace(/[^A-Z0-9]/g, ''); return m.length === 10 ? m : ''; };
-let invited = clean(location.hash), going = false;
-function door() { $('other').hidden = !!invited; $('go').textContent = invited ? 'Odaya gir' : 'Yeni oda kur'; if (invited) $('lead').textContent = 'Bir odaya davet edildin. Adını yaz, gir, şarkını ekle.'; }
-$('name').value = me.name; const last = store.get('last', ''); if (last) $('code').value = last;
-$('filewarn').hidden = location.protocol !== 'file:'; door();
-async function enter(code) {
-  me.name = $('name').value.trim().slice(0, 20); if (!me.name) return $('name').reportValidity();
-  if (going) return; going = true;
-  if (!window.mqtt || !crypto.subtle) { going = false; return toast(window.mqtt ? 'Sayfayı https adresinden açmalısın.' : 'Sayfa tam yüklenemedi. Yenileyip tekrar dene.'); }
-  const isNew = !code; room = code || rnd(10, ABC); store.set('name', me.name); store.set('last', room); history.replaceState(null, '', '#' + room);
-  S = blank(); if (!isNew) merge(store.get('room:' + room, {}));
-  $('door').hidden = true; $('room').hidden = false; showVol(); drawMic(); draw(); startPlayer();
-  await keys(room); connect(isNew); syncClock().then(() => ready && apply());
+let invited = clean(location.hash), going = false, remembered = '', player = false;
+const roomName = () => String(S?.cfg.name || '').slice(0, 30) || 'Oda ' + room.slice(0, 4);
+const remember = () => store.set('rooms', [{ c: room, n: roomName(), at: Date.now() }, ...store.get('rooms', []).filter(x => x.c !== room)].slice(0, 30));
+function ago(t) { const m = (Date.now() - t) / 6e4; return m < 2 ? 'az önce' : m < 60 ? Math.floor(m) + ' dk önce' : m < 1440 ? Math.floor(m / 60) + ' saat önce' : Math.floor(m / 1440) + ' gün önce'; }
+function roomList(ul) {
+  const l = store.get('rooms', []);
+  ul.replaceChildren(...l.map(x => { const li = el('li', x.c === room ? 'here' : ''), b = el('button'), d = el('button', 'ico'); b.type = d.type = 'button'; b.append(el('b', '', x.n), el('small', '', x.c === room ? 'Şu an buradasın' : ago(x.at))); b.onclick = () => x.c === room ? toggleRooms(false) : enter(x.c); li.append(b);
+    if (x.c !== room) { d.append(icon(ICON.del)); d.title = 'Listemden kaldır'; d.setAttribute('aria-label', 'Listemden kaldır: ' + x.n); d.onclick = () => { store.set('rooms', store.get('rooms', []).filter(y => y.c !== x.c)); roomList(ul); if (!room) door(); toast('Oda listenden kaldırıldı', ['Geri al', () => { store.set('rooms', [...store.get('rooms', []), x].sort((a, b) => b.at - a.at)); roomList(ul); if (!room) door(); }]); }; li.append(d); } return li; }));
+  return l.length;
 }
-$('enter').onsubmit = e => { e.preventDefault(); enter(invited); };
+function toggleRooms(on) { $('rooms').hidden = !on; $('roomname').setAttribute('aria-expanded', on); if (on) { $('rename').value = S.cfg.name || ''; roomList($('rooms').querySelector('.rlist')); } }
+$('roomname').onclick = () => toggleRooms($('rooms').hidden);
+$('rename').onchange = () => { const n = $('rename').value.trim().slice(0, 30); if (n !== (S.cfg.name || '')) { setCfg({ name: n }); roomList($('rooms').querySelector('.rlist')); toast('Oda adı değişti'); } };
+$('rename').onkeydown = e => { if (e.key === 'Enter') { $('rename').blur(); toggleRooms(false); } };
+$('newroom').onclick = () => enter('');
+$('home').onclick = () => { leave(); room = remembered = ''; invited = ''; history.replaceState(null, '', location.pathname); document.title = 'Aux kimde?'; $('room').hidden = true; $('door').hidden = false; door(); scrollTo(0, 0); };
+function door() {
+  $('other').hidden = $('newname').hidden = !!invited; $('go').textContent = invited ? 'Odaya gir' : 'Yeni oda kur'; $('lead').textContent = invited ? 'Bir odaya davet edildin. Adını yaz, gir, şarkını ekle.' : 'Oda kur, linki arkadaşlarına at. Herkes şarkı ekler, herkes aynı anda aynı şarkıyı duyar.';
+  $('mine').hidden = !!invited || !roomList($('mine').querySelector('.rlist'));
+}
+$('name').value = me.name;
+if (!store.get('rooms', []).length && store.get('last', '')) store.set('rooms', [{ c: store.get('last', ''), n: 'Oda ' + store.get('last', '').slice(0, 4), at: Date.now() - 36e5 }]);
+$('filewarn').hidden = location.protocol !== 'file:'; door();
+async function enter(code, name) {   // code boşsa yeni oda
+  const n = $('name').value.trim().slice(0, 20); if (!n) return $('name').reportValidity();
+  if (going) return; if (!window.mqtt || !crypto.subtle) return toast(window.mqtt ? 'Sayfayı https adresinden açmalısın.' : 'Sayfa tam yüklenemedi. Yenileyip tekrar dene.');
+  going = true; if (room) leave(); me.name = n; const isNew = !code, ep = ++epoch; room = code || rnd(10, ABC); store.set('name', n); store.set('last', room); history.replaceState(null, '', location.pathname + '#' + room);
+  S = blank(); if (isNew) { if (name) S.cfg = { ...S.cfg, name, ts: now() }; } else { merge(store.get('room:' + room, {})); const k = store.get('rooms', []).find(x => x.c === room); if (k && !S.cfg.name && !/^Oda /.test(k.n)) S.cfg.name = k.n; }
+  $('door').hidden = true; $('room').hidden = false; $('dot').classList.remove('ok'); $('net').textContent = 'Bağlanıyor'; toggleRooms(false); showVol(); drawMic(); draw(); if (!player) { player = true; startPlayer(); } scrollTo(0, 0);
+  const [k, t] = await keys(room); going = false; if (ep !== epoch) return; key = k; topic = t; connect(isNew); if (!clockOk) syncClock().then(() => ready && apply());
+}
+$('enter').onsubmit = e => { e.preventDefault(); enter(invited, $('rname').value.trim().slice(0, 30)); $('rname').value = ''; };
 $('join').onclick = () => { const c = clean($('code').value); c ? enter(c) : toast('Oda kodu 10 harf ve rakamdan oluşuyor.'); };
 $('code').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('join').click(); } };
-addEventListener('hashchange', () => { const c = clean(location.hash); if (room ? c && c !== room : true) location.reload(); });
+addEventListener('hashchange', () => { const c = clean(location.hash); if (!c || c === room) return; if (room) enter(c); else { invited = c; door(); } });
 }
 </script>
 </body>
