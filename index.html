@@ -215,6 +215,7 @@ details ol{margin:8px 0;padding-left:20px}
       <form id="add"><input id="q" autocomplete="off" enterkeyhint="search" aria-label="YouTube linki yapıştır veya şarkı ara" placeholder="YouTube linki yapıştır veya şarkı ara"><button class="main">Ara</button></form>
       <div id="voice">
         <button class="quiet" type="button" id="mic" title="Kısayol: V tuşu"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11h2a4 4 0 008 0h2a6 6 0 01-5 5.900V21h-2v-4.100A6 6 0 016 11z"/></svg><span id="mictext">Şarkıyı söyle</span></button>
+        <button class="quiet" type="button" id="manyb" title="Birden fazla şarkıyı peş peşe söyle, hepsini birden ekle">Art arda söyle</button>
         <button class="quiet" type="button" id="hands" aria-pressed="false" title="Sayfa sürekli dinler, sadece 'müzik' diye başlayan cümlelere uyar">Eller serbest</button>
         <button class="quiet" type="button" id="lang" title="Yabancı şarkı adları için İngilizceye geç"></button>
         <button class="quiet" type="button" id="plopenb">Listelerim</button>
@@ -247,7 +248,7 @@ details ol{margin:8px 0;padding-left:20px}
 </div></div>
 <div id="gk" role="dialog" aria-modal="true" aria-labelledby="gkt" hidden><div class="card">
   <h2 id="gkt">Oyundan çıkmadan şarkı ekle</h2>
-  <p>Oyundayken tuşa bas, "bip"ten sonra şarkıyı söyle. En uygun sonuç kendiliğinden sıranın başına girer. Bu sekme açık kalsın yeter. İlk sefer aşağıdaki "Şimdi dene"ye basıp mikrofona izin ver.</p>
+  <p>Oyundayken tuşa bas, "bip"ten sonra şarkıyı söyle. En uygun sonuç kendiliğinden sıranın başına girer. Birden fazla istersen susmadan art arda söyle, sen susunca hepsi birden eklenir. Bu sekme açık kalsın yeter. İlk sefer aşağıdaki "Şimdi dene"ye basıp mikrofona izin ver.</p>
   <section><h3>Mikrofonu açan tuş</h3>
     <p id="mknow"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="do" type="button" id="mkset">Tuş seç</button><button type="button" id="mkdel" style="background:#fff;color:#2b0d18;padding:0 14px">Kaldır</button></div>
@@ -279,7 +280,7 @@ details ol{margin:8px 0;padding-left:20px}
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="main" type="button" id="pladd"></button><button class="do" type="button" id="plmix">Karıştırıp ekle</button></div>
     <label class="chk" style="padding-left:6px"><input type="checkbox" id="plall" checked> Hepsini seç</label>
     <div id="plsongs"></div>
-    <p>Arkadaşlarının tek tek eklediği şarkılar bu listeden önce çalar.</p>
+    <p id="plnote">Arkadaşlarının tek tek eklediği şarkılar bu listeden önce çalar.</p>
   </div>
   <div style="display:flex;gap:8px"><button class="do" type="button" id="plback" hidden>Listelerime dön</button><button class="do" type="button" id="plclose">Kapat</button></div>
 </div></div>
@@ -539,10 +540,10 @@ async function ytList(id) {   // {n, s:[{v,t,l}], lost, more} — arama hakkınd
   ids = [...new Set(ids)].slice(0, MAX_LIST); if (!apiKey()) return { n: n || 'YouTube listesi', s: ids.map(v => ({ v, t: '' })), lost: 0, more };
   const d = await details(ids), s = ids.filter(v => d[v]?.ok).map(v => ({ v, t: d[v].t, l: d[v].l })); return { n: n || 'YouTube listesi', s, lost: ids.length - s.length, more };
 }
-function addList(l) {   // hazır listeyi sıraya ekle, zaten olanları atla; eklenenlerin kimliklerini döndür
+function addList(l, req) {   // hazır listeyi sıraya ekle, zaten olanları atla; eklenenlerin kimliklerini döndür
   const was = new Set(songs().map(i => i.v)), old = new Set(Object.keys(S.items)), fresh = l.filter(i => !was.has(i.v)), skip = l.length - fresh.length;
-  if (!fresh.length) { toast('Bu şarkıların hepsi zaten sırada.'); return []; } if (songs().length >= MAX_LIST) { toast('Sırada zaten ' + songs().length + ' şarkı var, liste sığmıyor. Önce biraz yer aç.'); return []; }
-  addSongs(fresh, false, true, true); const us = Object.keys(S.items).filter(u => !old.has(u));
+  if (!fresh.length) { toast('Bu şarkıların hepsi zaten sırada.'); return []; } if (songs().length >= (req ? MAX_SONGS : MAX_LIST)) { toast('Sırada zaten ' + songs().length + ' şarkı var, liste sığmıyor. Önce biraz yer aç.'); return []; }
+  addSongs(fresh, false, true, !req); const us = Object.keys(S.items).filter(u => !old.has(u));
   toast(us.length + ' şarkı eklendi' + (us.length < fresh.length ? ', gerisi sığmadı' : skip ? ', ' + skip + ' tanesi zaten sıradaydı' : ''), ['Geri al', () => { const x = us.filter(u => S.items[u] && !S.items[u].d); if (x.length) drop(x, 'Liste geri alındı'); }]); return us;
 }
 const saveList = x => store.set('lists', [x, ...store.get('lists', []).filter(y => x.id ? y.id !== x.id : y.id || y.n !== x.n)].slice(0, 30));
@@ -560,7 +561,7 @@ const picked = () => plNow.s.filter((_, k) => $('plsongs').children[k]?.querySel
 function countPl() { const n = picked().length; $('pladd').textContent = n === plNow.s.length ? 'Hepsini ekle (' + n + ')' : n + ' şarkıyı ekle'; $('pladd').disabled = $('plmix').disabled = !n; $('plall').checked = n === plNow.s.length; $('plall').indeterminate = n > 0 && n < plNow.s.length; }
 function showPl(x, fresh) {
   plNow = x; const turn = ++plTurn; drawPl(); const sum = x.s.reduce((a, i) => a + (i.l || 0), 0), h = Math.floor(sum / 3600), m = Math.round(sum % 3600 / 60);
-  $('plinfo').textContent = [x.s.length + ' şarkı', sum && (h ? h + ' sa ' : '') + m + ' dk', x.lost && x.lost + ' şarkı burada çalınamadığı için çıkarıldı', x.more && 'ilk ' + MAX_LIST + ' şarkı gösteriliyor'].filter(Boolean).join(', ') + '.';
+  $('plinfo').textContent = [x.s.length + ' şarkı', sum && (h ? h + ' sa ' : '') + m + ' dk', x.lost && x.lost + ' şarkı burada çalınamadığı için çıkarıldı', x.more && 'ilk ' + MAX_LIST + ' şarkı gösteriliyor'].filter(Boolean).join(', ') + '.' + (x.why ? ' ' + x.why : ''); $('plnote').hidden = !!x.req;
   $('plsongs').replaceChildren(...x.s.map(i => { const w = el('label', 'plsong'), c = el('input'); c.type = 'checkbox'; c.checked = true; c.onchange = countPl; w.append(c, el('span', '', i.t || 'YouTube şarkısı'), el('small', '', i.l ? mmss(i.l) : '')); return w; })); countPl(); $('plsongs').scrollTop = 0; $('pladd').focus({ preventScroll: true });
   if (x.id && !fresh) ytList(x.id).then(y => { if (!y.s.length) return; const z = { ...x, ...y, n: x.n }; if (!store.get('lists', []).some(q => q.id === x.id)) return; store.set('lists', store.get('lists', []).map(q => q.id === x.id ? z : q)); if (turn === plTurn && plNow === x && picked().length === x.s.length && z.s.map(i => i.v).join() !== x.s.map(i => i.v).join()) showPl(z, true); }).catch(() => {});   // listeye sonradan eklediklerini de al
 }
@@ -617,9 +618,10 @@ function results(box, l, right) {
   }));
   const ask = l.filter(i => i.l == null); if (ask.length && apiKey()) details(ask.map(i => i.v)).then(d => { for (const i of ask) i.l = d[i.v]?.l || 0; marks.forEach(f => f()); store.set('found', found); }).catch(() => {});
 }
+const flying = {};   // aynı arama sürerken ikincisi günlük hakkı harcamasın
 async function find(q) {   // {l} | {nokey} | {error}
   if (!apiKey()) return { nokey: true };
-  try { return { l: await lookup(q) }; }
+  const id = q.toLocaleLowerCase('tr').trim(); try { return { l: await (flying[id] ||= lookup(q).finally(() => { delete flying[id]; })) }; }
   catch (e) { return { error: /quota|rateLimit/i.test(JSON.stringify(e.errors || e.status || '')) ? 'Bugünkü ücretsiz arama hakkı bitti. Link yapıştırarak eklemeye devam edebilirsin.' : e.code ? 'Arama çalışmadı. API anahtarını ve site kısıtlamasını kontrol et.' : 'Aramaya ulaşılamadı. İnternetini kontrol edip tekrar dene.' }; }
 }
 let asked = 0, hinting = false;
@@ -672,7 +674,7 @@ function drawMic() {
 function understand(raw) {
   const text = raw.replace(/[.,!?"“”]+(?=\s|$)|^["“”]/g, ' ').replace(/\s+/g, ' ').trim(), s = text.toLocaleLowerCase('tr'); if (!s) return null;
   const is = re => re.test(s);
-  if (lastVoice && lastVoice.ep === epoch && Date.now() - lastVoice.at < 6e5 && is(/^(yanlış|yanlış oldu|iptal|sil|onu sil|bunu sil|geri al|vazgeç)$/)) { const L = lastVoice; lastVoice = null; if (L.us) { const x = L.us.filter(u => S.items[u] && !S.items[u].d); if (x.length) { drop(x, 'Liste geri alındı'); return { done: 'Liste geri alındı', say: 'Liste geri alındı' }; } } else if (L.was && S.items[L.u] && !S.items[L.u].d) { setItem(L.u, L.was); return { done: 'Eski yerine kondu', say: 'Geri alındı' }; } else if (S.items[L.u] && !S.items[L.u].d) { drop([L.u], 'Silindi: ' + L.l[L.k].t); return { done: 'Silindi', say: 'Silindi' }; } }
+  if (lastVoice && lastVoice.ep === epoch && Date.now() - lastVoice.at < 6e5 && is(/^(yanlış|yanlış oldu|iptal|sil|onu sil|bunu sil|geri al|vazgeç)$/)) { const L = lastVoice; lastVoice = null; if (L.us) { const x = L.us.filter(u => S.items[u] && !S.items[u].d); for (const [u, was] of L.moved || []) if (S.items[u] && !S.items[u].d) S.items[u] = { ...S.items[u], ...was, ts: Math.max(now(), S.items[u].ts + 1) }; if (x.length) drop(x, 'Eklenenler geri alındı'); else commit(); return { done: 'Eklenenler geri alındı', say: 'Geri alındı' }; } else if (L.was && S.items[L.u] && !S.items[L.u].d) { setItem(L.u, L.was); return { done: 'Eski yerine kondu', say: 'Geri alındı' }; } else if (S.items[L.u] && !S.items[L.u].d) { drop([L.u], 'Silindi: ' + L.l[L.k].t); return { done: 'Silindi', say: 'Silindi' }; } }
   if (lastVoice && lastVoice.ep === epoch && Date.now() - lastVoice.at < 6e5 && is(/^(başka|başkası|başka bir şey|diğeri|öteki|değiştir|bu değil|o değil)$/)) return swap();
   const nth = s.match(/^(?:(ilk|birinci|bir|1)|(ikinci|iki|2)|(üçüncü|üç|3)|(dördüncü|dört|4)|(beşinci|beş|5))(?:si|sı|sini|sını|yi|yı|ü|i)?(?: şarkı| şarkıyı)?(?: ekle| çal| olsun)?$/);
   if (nth && shown.length && Date.now() - shownAt < 9e4) { const i = shown[nth.slice(1).findIndex(Boolean)]; if (i) { add1(i, / çal$/.test(s)); return { done: 'Eklendi: ' + i.t }; } }
@@ -733,11 +735,7 @@ const again = [['Tekrar söyle', () => talk(), 'main'], ['Kapat', () => closeTal
 let talkId = 0, live = null, resume = false;
 function hush() { if (!live) return; const l = live; live = null; try { l.sr?.abort(); } catch {} l.stream?.getTracks().forEach(t => t.stop()); l.ctx?.close().catch(() => {}); clearTimeout(l.t); }
 function closeTalk() { talkId++; hush(); waveOn = false; clearTimeout(sheetT); $('sheet').hidden = true; $('acts').dataset.k = ''; mode = ''; drawMic(); if (resume) { resume = false; listen('hands'); } }
-async function talk(byKey) {
-  game = byKey === true;
-  if (mode === 'hands') { resume = true; listen(''); }
-  const id = ++talkId; hush(); mode = 'one'; drawMic(); levels.fill(0); const mine = () => id === talkId;
-  const srOk = SR && Date.now() - store.get('srbad', 0) > 6 * 3600e3; if (PHONE && srOk) return phoneTalk(id);
+async function openMic(mine) {   // izin iste, mikrofonu aç; olmazsa nedenini göster
   const w = setTimeout(() => mine() && sheet('Mikrofona izin ver', 'Tarayıcı üstte mikrofon izni soruyor. "İzin ver"e bas.'), 700);
   let stream; const want = store.get('mic', '');
   try {
@@ -745,12 +743,19 @@ async function talk(byKey) {
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: want ? { ...base, deviceId: { exact: want } } : base }); }
     catch (e) { if (!want || e.name === 'NotAllowedError') throw e; store.set('mic', ''); stream = await navigator.mediaDevices.getUserMedia({ audio: base }); }
   } catch (e) {
-    clearTimeout(w); if (!mine()) return; mode = ''; drawMic(); const n = e.name;
-    if (n === 'NotAllowedError' && INAPP) return sheet('Mikrofon burada kapalı', NOMIC, [['Oda linkini kopyala', () => $('share').click(), 'main'], ['Kapat', closeTalk]], { bad: true });
+    clearTimeout(w); if (!mine()) return null; mode = ''; drawMic(); const n = e.name;
+    if (n === 'NotAllowedError' && INAPP) return sheet('Mikrofon burada kapalı', NOMIC, [['Oda linkini kopyala', () => $('share').click(), 'main'], ['Kapat', closeTalk]], { bad: true }), null;
     return sheet(n === 'NotAllowedError' ? 'Mikrofon izni kapalı' : n === 'NotFoundError' ? 'Mikrofon bulunamadı' : n === 'NotReadableError' ? 'Mikrofon açılamadı' : 'Mikrofona ulaşılamadı',
-      n === 'NotAllowedError' ? 'Adres çubuğunun solundaki simgeye tıkla, Mikrofon\'u aç, sonra tekrar dene. Orada açıksa Windows Ayarları > Gizlilik > Mikrofon\'a bak.' : n === 'NotFoundError' ? 'Bir mikrofon veya kulaklık tak, tekrar dene.' : 'Başka bir program mikrofonu tek başına kullanıyor olabilir. (' + (n || e) + ')', again);
+      n === 'NotAllowedError' ? 'Adres çubuğunun solundaki simgeye tıkla, Mikrofon\'u aç, sonra tekrar dene. Orada açıksa Windows Ayarları > Gizlilik > Mikrofon\'a bak.' : n === 'NotFoundError' ? 'Bir mikrofon veya kulaklık tak, tekrar dene.' : 'Başka bir program mikrofonu tek başına kullanıyor olabilir. (' + (n || e) + ')', again), null;
   }
-  clearTimeout(w); if (!mine()) return stream.getTracks().forEach(t => t.stop());
+  clearTimeout(w); if (!mine()) { stream.getTracks().forEach(t => t.stop()); return null; } return stream;
+}
+async function talk(byKey) {
+  game = byKey === true;
+  if (mode === 'hands') { resume = true; listen(''); }
+  const id = ++talkId; hush(); mode = 'one'; drawMic(); levels.fill(0); const mine = () => id === talkId;
+  const srOk = SR && Date.now() - store.get('srbad', 0) > 6 * 3600e3; if (PHONE && srOk) return phoneTalk(id);
+  const stream = await openMic(mine); if (!stream) return;
   if (CLOUD) fetch(CLOUD).catch(() => {});   // bağlantıyı şimdiden aç
   const me2 = live = { stream, sr: null, srText: '', srDead: true }; if (game) tone('mic'); const skip = game ? 0.3 : 0; micList(stream);   // skip: kendi bip sesimizi konuşma sanma
   const ctx = me2.ctx = new AudioContext(); ctx.resume(); const src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(2048, 1, 1), mute = ctx.createGain(); mute.gain.value = 0; src.connect(node); node.connect(mute); mute.connect(ctx.destination);
@@ -795,8 +800,8 @@ function phoneTalk(id) {   // telefonda mikrofonu aynı anda iki yer kullanamaz;
   sr.onend = () => { if (done || id !== talkId) return; if (text) return end(text); if (CLOUD && /network|service|language/.test(err)) { store.set('srbad', Date.now()); live = null; return talk(); } done = true; live = null; mode = ''; drawMic(); sheet(err === 'not-allowed' ? 'Mikrofon izni kapalı' : 'Bir şey duyamadım', INAPP ? NOMIC : err === 'not-allowed' ? 'Tarayıcı ayarlarından bu siteye mikrofon izni ver.' : err && err !== 'no-speech' ? 'Hata: ' + err : 'Biraz daha yakından söyle.', again); };
   try { sr.start(); } catch (e) { err = String(e); sr.onend(); }
 }
-async function heard(t, id) {
-  mode = ''; drawMic(); const x = understand(t); if (!x) return sheet('Anlayamadım', 'Sanatçıyı ve şarkıyı birlikte söylemeyi dene.', again);
+async function heard(t, id, pre) {
+  mode = ''; drawMic(); const x = pre || understand(t); if (!x) return sheet('Anlayamadım', 'Sanatçıyı ve şarkıyı birlikte söylemeyi dene.', again);
   if (x.done) { if (game) { tone('ok'); if (x.say) speak(x.say); } return sheet(x.done, '', [['Kapat', closeTalk]], { bye: 1300 }); }
   sheet(x.q, 'YouTube\'da arıyorum'); const r = await find(x.q); if (id !== talkId) return;
   if (r.nokey) { if (game) { game = false; tone('bad'); } closeTalk(); $('q').value = x.q; search(x.q); $('keybox').open = true; return $('found').scrollIntoView({ block: 'center' }); }
@@ -812,6 +817,85 @@ async function heard(t, id) {
     const on = S.play.cur === u; speak((on ? 'Çalıyor: ' : 'Sıradaki: ') + short(i.t)); return sheet(on ? 'Çalıyor' : 'Sıradaki şarkı', i.t, bye, { bye: 3000 });
   }
   sheet(x.q, x.now ? 'Çalmak istediğine bas' : 'Eklemek istediğine bas', [['Tekrar söyle', () => talk(), 'main'], ['Bitti', closeTalk]], { list: r.l, right: x.now });
+}
+/* Art arda söyleme: susana kadar dinler, duyduklarının hepsini tek seferde ekler */
+const words = t => (t.match(/[\p{L}\p{N}]+/gu) || []).length, plain1 = t => t.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+const splits = new Map(); function splitSongs(text) {   // "Tarkan / Kuzu Kuzu Duman Yürek" -> ["Tarkan Kuzu Kuzu", "Duman Yürek"]
+  if (splits.has(text)) return splits.get(text); if (splits.size > 30) splits.clear();
+  const p = (async () => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 12000); try { const r = await fetch(CLOUD + '?ayir=1', { method: 'POST', body: text, signal: ac.signal }), j = await r.json(); if (!Array.isArray(j.songs)) throw 0; return j.songs; } finally { clearTimeout(t); } })()
+    .catch(() => { splits.delete(text); const out = []; let hold = ''; for (const x of text.split(/ \/ |[.,;]| (?:ondan sonra|sonra|bir de) /iu).map(x => x.trim()).filter(Boolean)) { const y = hold ? hold + ' ' + x : x; if (words(y) < 2) hold = y; else { out.push(y.replace(/ (?:ekle|çal)$/iu, '')); hold = ''; } } if (hold) out.push(hold); return out; });   // servis yanıt vermezse: susmalara göre
+  splits.set(text, p); return p;
+}
+async function talkMany(byKey) {
+  game = byKey === true; if (!CLOUD) return talk(byKey); if (mode === 'hands') { resume = true; listen(''); } try { window.speechSynthesis?.cancel(); } catch {}
+  const id = ++talkId; hush(); mode = 'one'; drawMic(); levels.fill(0); const mine = () => id === talkId, stream = await openMic(mine); if (!stream) return;
+  fetch(CLOUD).catch(() => {}); if (game) tone('mic'); const skip = game ? 0.3 : 0; micList(stream);
+  const ctx = new AudioContext(), src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(2048, 1, 1), mute = ctx.createGain(); live = { stream, ctx, stop: () => stop() }; ctx.resume(); mute.gain.value = 0; src.connect(node); node.connect(mute); mute.connect(ctx.destination);
+  const pcm = [], dt = 2048 / ctx.sampleRate, segs = []; let time = 0, noise = 0, loud = 0, quiet = 0, spoke = false, peak = 0, over = false, from = -1, early = null, real = 0;
+  const said = () => segs.filter(g => g.t && !g.no), show = () => { if (over || !mine()) return; const l = said(); sheet(l.length ? l.at(-1).t : 'Şarkıları art arda söyle', l.length > 1 ? l.length + ' söz duydum, devam edebilirsin. Bitince sus.' : l.length ? 'Devam edebilirsin. Bitince sus.' : time > 3 && peak < 0.004 ? 'Mikrofonundan hiç ses gelmiyor. Aşağıdan başka bir mikrofon seç.' : 'Mesela "Tarkan Kuzu Kuzu, Duman Yürek, Mabel Matiz Öyle Kolaysa"', [['Vazgeç', closeTalk], ['Bitti', () => stop()]], { mics: !l.length }); };
+  const solve = () => { const a = Math.max(0, from - 8), b = pcm.length, ac = new AbortController(), go = () => transcribe(pcm.slice(a, b), ctx.sampleRate, ac), g = { ac, t: null, no: false }; g.p = go().catch(e => { if (ac.signal.aborted && over !== false) throw e; return new Promise(r => setTimeout(r, 400)).then(() => { ac.signal.throwIfAborted?.(); return transcribe(pcm.slice(a, b), ctx.sampleRate); }); }).then(t => { g.t = t; }, e => { g.t = ''; g.e = e; }); return g; };
+  const command = t => { if (over || !mine()) return false; const x = understand(t); if (!x?.done) return false; over = true; close(); mode = ''; drawMic(); heard(t, id, x); return true; };   // "geç", "durdur", "rap listesini ekle": bekletme
+  const close = () => { node.onaudioprocess = null; hush(); };
+  const seal = () => {   // bir söz bitti
+    const g = early || solve(); early = null; spoke = false; loud = 0; from = -1; const k = segs.push(g); real = time;
+    g.p.then(() => {
+      if (over === 'done' || !mine()) return; const s = plain1(g.t || '');
+      if (k > 1 && s) {
+        if (/^(tamam|tamamdır|bitti|bu kadar|o kadar|yeter|bitir|hepsi bu|hepsi bu kadar)$/.test(s)) { g.no = true; return stop(); }
+        if (/^(yanlış|yanlış oldu|o değil|onu sil|bunu sil)$/.test(s)) { g.no = true; const q = segs.slice(0, k - 1).filter(x => !x.no).at(-1); if (q) q.no = true; return show(); }
+        if (/^(iptal|iptal et|vazgeç|hepsini sil|hepsini iptal et)$/.test(s)) { over = 'done'; close(); mode = ''; drawMic(); if (game) { game = false; tone('ok'); speak('İptal edildi'); } return sheet('İptal edildi', 'Hiçbir şey eklenmedi.', [['Kapat', closeTalk]], { bye: 1800 }); }
+        if (/^(geç|geçelim|sonraki|sonraki şarkı|sonra ?ki şarkı ?ya geç|sonrakine geç)$/.test(s)) { g.no = true; g.next = true; return stop(); }
+      }
+      if (!s) { real = Math.max(...segs.filter(x => x.t !== '').map(x => x.at), 0); return; }
+      if (k === 1 && !over && command(g.t)) return;
+      show(); if (k === 1) (words(g.t) > 3 ? splitSongs(g.t) : Promise.resolve([])).then(l => { const x = l.length < 2 && segs.length === 1 && !spoke && mine() && understand(g.t); if (x?.q) find(l[0] || x.q); });   // tek şarkıysa sonucu susarken hazırla
+    }); g.at = time;
+  };
+  let nextAfter = false; const stop = async () => {
+    if (over) return; if (spoke) seal(); over = true; node.onaudioprocess = null; stream.getTracks().forEach(t => t.stop());
+    if (!segs.length) { hush(); mode = ''; drawMic(); return sheet('Bir şey duyamadım', peak < 0.004 ? 'Bu mikrofondan hiç ses gelmedi. Başka bir mikrofon seçip tekrar dene.' : 'Mikrofona biraz daha yakın söyle.', again, { mics: true }); }
+    sheet(said().at(-1)?.t || 'Anlamaya çalışıyorum', ''); await Promise.all(segs.map(g => g.p)); if (over === 'done' || !mine()) return; over = 'done'; hush(); mode = ''; drawMic();
+    nextAfter = segs.some(g => g.next); const texts = said().map(g => g.t.replace(/\s*\/\s*/g, ' ')), bad = segs.find(g => g.e);
+    if (!texts.length) return bad ? sheet('Ses tanıma çalışmadı', String(bad.e.message || bad.e).slice(0, 160), again) : sheet('Anlayamadım', 'Sanatçıyı ve şarkıyı birlikte söylemeyi dene.', again, { mics: true });
+    let list = null; if (texts.length > 1 || words(texts[0]) > 3) { list = await splitSongs(texts.join(' / ')); if (!mine()) return; }
+    if (texts.length === 1 && (!list || list.length < 2)) { const x = understand(texts[0]); await heard(texts[0], id, x?.q && list?.[0] ? { q: list[0], now: x.now } : x || undefined); } else if (!list.length) return sheet('Şarkı adı duyamadım', 'Sanatçıyı ve şarkıyı birlikte söylemeyi dene.', again); else if (list.length === 1) await heard(list[0], id, { q: list[0], now: false }); else await many(list, id, !!bad);
+    if (nextAfter && cur()) step(1, 'next');
+  };
+  node.onaudioprocess = e => {
+    const d = e.inputBuffer.getChannelData(0); let sum = 0; for (let i = 0; i < d.length; i++) sum += d[i] * d[i]; const rms = Math.sqrt(sum / d.length); time += dt; pcm.push(d.slice()); peak = Math.max(peak, rms); levels.push(Math.min(1, rms * 9)); levels.shift();
+    if (time < skip) return; if (time < skip + 0.3) { noise = Math.max(noise, rms); return; }
+    if (rms > Math.max(0.01, Math.min(noise, 0.03) * 2.2)) { if (from < 0) from = pcm.length; loud += dt; quiet = 0; if (loud > 0.12) spoke = true; if (early) { early.ac.abort(); early = null; } }
+    else { quiet += dt; if (quiet > 0.25) { loud = 0; if (!spoke) from = -1; } noise = noise * 0.97 + rms * 0.03; }
+    const len = from < 0 ? 0 : (pcm.length - from) * dt;
+    if (spoke && quiet > 0.32 && !early) { const g = early = solve(); if (!segs.length) g.p.then(() => { if (early === g && !over && g.t && quiet > 0.4) command(g.t); }); }
+    if (spoke && (quiet > 0.7 || (len > 9 && quiet > 0) || len > 12)) seal();
+    if (!spoke && segs.length && quiet > (segs.length > 1 ? 3.2 : 2.3)) return stop();                       // sustu: bitti
+    if ((!segs.length && !spoke && time > 7) || time > 180 || (segs.length && time - real > 8 && !segs.some(g => g.t === null))) return stop();   // hiç konuşmadı, çok uzadı ya da yalnızca gürültü var
+    if (Math.floor(time / dt) % 10 === 0) show();
+  };
+  show();
+}
+async function many(list, id, bad) {   // hepsini ara, en uygunlarını seç, tek seferde ekle
+  const byKey = game, ep = epoch, ok = () => id === talkId && ep === epoch, qs = [...new Map(list.map(q => [fold(q), q])).values()], res = Array(qs.length); let k = 0, quota = false, ready1 = 0;
+  const say = () => sheet(qs.length + ' şarkı arıyorum', ready1 + ' / ' + qs.length, [['Vazgeç', closeTalk]]); say();
+  await Promise.all([0, 1, 2, 3].map(async () => { for (let i; (i = k++) < qs.length && ok();) { let r = quota ? { error: 'x' } : await find(qs[i]); if (r.error && /hakkı bitti/.test(r.error)) quota = true; else if (r.error && !quota) { await new Promise(r => setTimeout(r, 700)); r = await find(qs[i]); } res[i] = r; ready1++; if (ok()) say(); } })); if (!ok()) return;
+  if (res[0]?.nokey) { game = false; if (byKey) tone('bad'); closeTalk(); $('q').value = qs[0]; search(qs[0]); $('keybox').open = true; return; }
+  let info = {}; try { info = await details([...new Set(res.flatMap(r => (r.l || []).map(y => y.v)))]); } catch {} if (!ok()) return; const known = Object.keys(info).length > 0;
+  const got = [], miss = [], cut = []; qs.forEach((q, n) => { const r = res[n], l = (r.l || []).filter(y => !known || info[y.v]?.ok).map(y => ({ ...y, l: info[y.v]?.l ?? y.l })); if (l.length) { const b = best(l, q)[0]; if (!got.some(y => y.v === b.v)) got.push(b); } else (r.error ? cut : miss).push(q); });
+  const why = [miss.length && 'Bulamadıklarım: ' + miss.join(', ') + '.', cut.length && (quota ? 'Bugünkü ücretsiz arama hakkı bitti, eklenemeyenler: ' : 'Aranamayanlar: ') + cut.join(', ') + '.', bad && 'Söylediklerinin bir bölümünü duyamadım.'].filter(Boolean).join(' ');
+  if (!got.length) return sheet(quota ? 'Arama hakkı bitti' : 'Bulamadım', why, again); game = false;
+  if (!byKey) { closeTalk(); $('pl').hidden = false; showPl({ n: 'Söylediklerin', s: got, req: true, why }, true); return; }
+  const f = putMany(got); lastVoice = { us: f.us, moved: f.moved, at: Date.now(), ep }; const n = f.us.length + f.moved.length, lost = miss.length + cut.length; tone(n ? 'ok' : 'bad');
+  speak(n ? n + ' şarkı eklendi' + (lost ? ', ' + lost + ' tanesi eklenemedi' : '') : f.full ? 'Sıra dolu' : 'Zaten çalıyor'); return sheet(n ? n + ' şarkı eklendi' : f.full ? 'Sıra dolu' : 'Zaten çalıyor', [f.full && f.full + ' şarkı sıraya sığmadı.', why].filter(Boolean).join(' '), [['Kapat', closeTalk]], { list: got, bye: lost ? 9000 : 5000 });
+}
+function putMany(list) {   // söylenen sırayla, çalan şarkının hemen arkasına
+  const have = songs(), k = have.findIndex(i => i.u === S.play.cur), idle = !cur() || S.play.end, lo = k < 0 ? (have[0]?.o ?? 1) - 1 : have[k].o, hi = have[k + 1]?.o ?? lo + 1, us = [], moved = [], t = now(); let room4 = MAX_SONGS - have.length, full = 0, firstU, c = 0;
+  for (const i of list) {
+    const q = have.find(y => y.v === i.v && !y.x), at = { o: lo + (hi - lo) * (0.9 + 0.05 * ++c / list.length), nx: t - c };
+    if (q) { if (q.u === S.play.cur && !idle) continue; moved.push([q.u, { o: q.o, nx: q.nx || 0 }]); S.items[q.u] = { ...S.items[q.u], ...at, ts: Math.max(now(), q.ts + 1) }; firstU ||= q.u; }
+    else if (room4-- > 0) { const u = rnd(8); S.items[u] = { v: i.v, t: i.t || '', by: me.name, ts: now(), ...at, ...(i.l ? { l: i.l } : {}) }; us.push(u); firstU ||= u; } else full++;
+  }
+  if (firstU) { recent(list); commit(); titles(); if (idle) setPlay({ cur: firstU, on: true, pos: 0, at: now() + 500, a: '' }); } return { us, moved, full };
 }
 async function micList(stream) {
   try {
@@ -861,7 +945,7 @@ if (!SR || PHONE) $('hands').hidden = true;   // telefonda her dinleme bip sesi 
    Medya tuşları: sayfanın kendisi sessiz bir ses çalarsa tarayıcı ⏮ ⏯ ⏭ tuşlarını, oyun öndeyken bile, buraya yollar.
    Diğer tuşlar: tarayıcı eklentisi (kisayol/) basılan tuşu sayfaya haber verir. */
 function quick() {   // kısayol: dinle, tekrar basılırsa bitir
-  if (!room) return; if (!ready) return tone('bad'); if (mode === 'one') return live?.stop ? live.stop() : closeTalk(); talk(true);
+  if (!room) return; if (!ready) return tone('bad'); if (mode === 'one') return live?.stop ? live.stop() : closeTalk(); talkMany(true);
 }
 const skipTo = d => cur() && (d < 0 && expected() > 5 ? setPlay({ pos: 0, a: 'prev' }) : step(d, d < 0 ? 'prev' : 'next'));
 const MKEYS = { previoustrack: 'Önceki şarkı', nexttrack: 'Sonraki şarkı', playpause: 'Oynat / duraklat', stop: 'Durdur' };
@@ -1009,12 +1093,13 @@ const invite = () => location.origin + location.pathname + '#' + room;
 $('share').onclick = () => PHONE && navigator.share ? navigator.share({ title: 'Aux kimde?', text: roomName() + ' odasına gel, şarkını ekle', url: invite() }).catch(() => {}) : copy(invite(), 'Link kopyalandı, arkadaşlarına at');
 $('copyall').onclick = () => copy(songs().map(i => 'https://youtu.be/' + i.v).join('\n'), 'Liste kopyalandı. Başka bir odada hepsini birden yapıştırabilirsin.');
 $('clear').onclick = () => drop(songs().map(i => i.u), 'Sıra temizlendi');
+$('manyb').onclick = () => { if (mode === 'one') return closeTalk(); talkMany(); };
 $('plopenb').onclick = () => { closeTalk(); plTurn++; plNow = null; plSay(''); $('pl').hidden = false; $('plother').open = false; drawPl(); if (!PHONE) $('plq').focus({ preventScroll: true }); };
 const closePl = () => { plTurn++; $('pl').hidden = true; }; $('plclose').onclick = closePl; $('plback').onclick = () => { plTurn++; plNow = null; plSay(''); drawPl(); }; $('pl').onclick = e => { if (e.target === $('pl')) closePl(); };
 $('plform').onsubmit = e => { e.preventDefault(); const t = $('plq').value.trim(); if (!t) return; if (OTHER.test(t)) otherList(); else openPl(t); };
 $('plall').onchange = e => { $('plsongs').querySelectorAll('input').forEach(c => { c.checked = e.target.checked; }); countPl(); };
-$('pladd').onclick = () => { if (addList(picked()).length) closePl(); };
-$('plmix').onclick = () => { const l = picked(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (addList(l).length) closePl(); };
+$('pladd').onclick = () => { if (addList(picked(), plNow.req).length) closePl(); };
+$('plmix').onclick = () => { const l = picked(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (addList(l, plNow.req).length) closePl(); };
 $('keep').onclick = () => { const n = roomName(), s = songs().filter(i => !i.x).map(({ v, t, l }) => ({ v, t, l })); saveList({ n, s }); toast('"' + n + '" listesi kaydedildi. Listelerim\'de bulabilirsin.'); };
 $('add').onsubmit = e => { e.preventDefault(); const t = $('q').value.trim(); if (t) submit(t); };
 $('q').onfocus = () => { if (!$('q').value.trim()) hints(); };
