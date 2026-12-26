@@ -171,7 +171,7 @@ details ol{margin:8px 0;padding-left:20px}
         <p id="nokey" hidden><a id="ytlink" target="_blank" rel="noopener"></a><br><span class="soft">Açılan sekmeden şarkının linkini kopyala, yukarıya yapıştır.</span></p>
         <details id="keybox" hidden><summary>Aramayı doğrudan burada yapmak istiyorum</summary>
           <ol class="soft"><li><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud'da</a> YouTube Data API v3'ü etkinleştir (ücretsiz).</li><li>Kimlik Bilgileri bölümünden bir API anahtarı oluştur. Anahtarı bu sitenin adresiyle ve sadece bu API ile sınırla.</li><li>Anahtarı buraya yapıştır. Bir kişinin yapması yeter, odadaki herkes arayabilir ve sesle şarkı ekleyebilir.</li></ol>
-          <span class="pair"><input id="key" autocomplete="off" aria-label="YouTube API anahtarı" placeholder="API anahtarı"><button class="quiet" type="button" id="savekey">Kaydet</button></span>
+          <form class="pair" id="keyform"><input id="key" type="password" autocomplete="off" aria-label="YouTube API anahtarı" placeholder="API anahtarı"><button class="main" type="submit" id="savekey">Kaydet</button></form>
         </details>
         <button class="quiet" type="button" id="closef">Kapat</button>
       </div>
@@ -547,7 +547,7 @@ let sure; $('clear').onclick = () => {
 $('add').onsubmit = e => { e.preventDefault(); const t = $('q').value.trim(); if (t) submit(t); };
 $('q').onpaste = e => { const t = e.clipboardData.getData('text'); if (/youtu\.?be/i.test(t)) { e.preventDefault(); submit(t.trim()); } };
 $('closef').onclick = () => { $('found').hidden = true; };
-$('savekey').onclick = () => { const k = $('key').value.trim(); if (!k) return; setCfg({ key: k }); store.set('key', k); $('key').value = ''; toast('Kaydedildi. Artık şarkıyı söylemen yeter.'); $('keybox').open = false; if ($('q').value.trim()) search($('q').value.trim()); };
+$('keyform').onsubmit = e => { e.preventDefault(); const k = $('key').value.trim(); if (!k) return; setCfg({ key: k }); store.set('key', k); $('key').value = ''; toast('Kaydedildi. Artık şarkıyı söylemen yeter.'); $('keybox').open = false; if ($('q').value.trim()) search($('q').value.trim()); };
 addEventListener('keydown', e => {
   if (!S || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const tag = e.target.tagName;
   if (e.code === 'Space' && !/^(INPUT|BUTTON|SUMMARY|A)$/.test(tag)) { e.preventDefault(); toggle(); }
