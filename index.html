@@ -247,7 +247,7 @@ details ol{margin:8px 0;padding-left:20px}
 </div></div>
 <div id="gk" role="dialog" aria-modal="true" aria-labelledby="gkt" hidden><div class="card">
   <h2 id="gkt">Oyundan çıkmadan şarkı ekle</h2>
-  <p>Oyundayken tuşa bas, "bip"ten sonra şarkıyı söyle. En uygun sonuç kendiliğinden sıraya girer. Bu sekme açık kalsın yeter. İlk sefer aşağıdaki "Şimdi dene"ye basıp mikrofona izin ver.</p>
+  <p>Oyundayken tuşa bas, "bip"ten sonra şarkıyı söyle. En uygun sonuç kendiliğinden sıranın başına girer. Bu sekme açık kalsın yeter. İlk sefer aşağıdaki "Şimdi dene"ye basıp mikrofona izin ver.</p>
   <section><h3>Mikrofonu açan tuş</h3>
     <p id="mknow"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="do" type="button" id="mkset">Tuş seç</button><button type="button" id="mkdel" style="background:#fff;color:#2b0d18;padding:0 14px">Kaldır</button></div>
@@ -259,7 +259,7 @@ details ol{margin:8px 0;padding-left:20px}
     <label class="chk"><input type="checkbox" id="bipon"> Bip sesleri</label>
     <label class="chk"><input type="checkbox" id="sayon"> Eklenen şarkının adını söyle</label></section>
   <details><summary>Başka yol: tarayıcı eklentisi</summary><section id="ext"></section></details>
-  <p>Yanlış şarkı eklendiyse tuşa basıp "yanlış" de, siler. "Başka" dersen sıradaki sonucu dener. "Geç" ve "durdur" da çalışır.</p>
+  <p>Yanlış şarkı eklendiyse tuşa basıp "yanlış" de, siler. "Başka" dersen sıradaki sonucu dener. "Sonraki şarkıya geç" ve "durdur" da çalışır. Oyundan eklediğin şarkı bir sonraki şarkı olarak çalar.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="main" type="button" id="gktry">Şimdi dene</button><button class="do" type="button" id="gkclose">Kapat</button></div>
 </div></div>
 <div id="pl" role="dialog" aria-modal="true" aria-labelledby="plt" hidden><div class="card">
@@ -354,7 +354,7 @@ function merge(r) {
 }
 const songs = () => Object.entries(S.items).filter(([, i]) => !i.d).map(([u, i]) => ({ u, ...i })).sort((a, b) => a.o - b.o || (a.u < b.u ? -1 : 1));
 function setItem(u, patch) { const old = S.items[u] || {}; S.items[u] = patch.d ? { d: 1, ts: Math.max(now(), (old.ts || 0) + 1) } : { ...old, ...patch, ts: Math.max(now(), (old.ts || 0) + 1) }; commit(); }
-function setPlay(patch) { S.play = { ...S.play, end: false, at: now(), ...patch, n: S.play.n + 1, ts: now(), by: me.name }; commit(); apply(); }
+function setPlay(patch) { const c = S.items[patch.cur]; if (c?.nx) { const { nx, ...i } = c; S.items[patch.cur] = { ...i, ts: Math.max(now(), c.ts + 1) }; } S.play = { ...S.play, end: false, at: now(), ...patch, n: S.play.n + 1, ts: now(), by: me.name }; commit(); apply(); }
 function setCfg(patch) { S.cfg = { ...S.cfg, ...patch, ts: Math.max(now(), S.cfg.ts + 1) }; commit(); }
 function commit() { save(); draw(); later(60); }
 const save = () => store.set('room:' + room, S);
@@ -447,7 +447,8 @@ function apply() {
   const i = cur();
   if (!i) { if (loaded) { yt.stopVideo(); loaded = ''; } return drawPlay(); }
   if (loaded !== S.play.cur) {
-    loaded = S.play.cur; loadedAt = fixedAt = Date.now(); checkLag = false;
+    loaded = S.play.cur; bin = [...bin.filter(u => u !== loaded), loaded].slice(-MAX_SONGS);   // kim geçerse geçsin, çalınmış say
+    loadedAt = fixedAt = Date.now(); checkLag = false;
     const o = { videoId: i.v, startSeconds: expected() }; S.play.on ? yt.loadVideoById(o) : yt.cueVideoById(o);
   } else if (S.play.on) { if (doneN !== S.play.n) fixedAt = 0; tick(); if (yt.getPlayerState() !== 1) yt.playVideo(); }
   else { yt.pauseVideo(); if (Math.abs(yt.getCurrentTime() - S.play.pos) > 0.7) yt.seekTo(S.play.pos, true); }
@@ -472,11 +473,14 @@ function tick() {
   if (Math.abs(off) > 0.9 && exp < dur - 1 && Date.now() - fixedAt > 4000 && Date.now() - loadedAt > 1500) { fixedAt = Date.now(); checkLag = true; yt.seekTo(exp + lag, true); }
 }
 setInterval(() => { if (S) tick(); }, 500);
+function putNext() {   // oyundan istenen şarkı: çalanın hemen arkasına, bir sonraki şarkı olarak
+  const have = songs(), k = have.findIndex(i => i.u === S.play.cur), lo = k < 0 ? (have[0]?.o ?? 1) - 1 : have[k].o, hi = have[k + 1]?.o ?? lo + 1; return { o: lo + (hi - lo) * 0.95, nx: now() };
+}
 function step(dir, a) {
   const all = songs(), ok = all.filter(i => !i.x || i.u === S.play.cur), k = ok.findIndex(i => i.u === S.play.cur), rest = ok.filter(i => i.u !== S.play.cur && !i.x);
-  let u;
-  if (dir > 0 && S.cfg.shuf && rest.length) {
-    bin.push(S.play.cur); bin = bin.slice(-Math.floor(ok.length / 2));
+  let u; const nx = dir > 0 && rest.filter(i => i.nx).sort((a, b) => b.nx - a.nx)[0];
+  if (nx) u = nx.u; else if (dir > 0 && S.cfg.shuf && rest.length) {
+    bin = [...bin.filter(u => u !== S.play.cur), S.play.cur].slice(-Math.max(1, Math.floor(ok.length / 2)));
     const pool = rest.filter(i => !bin.includes(i.u)), one = pool.some(i => i.b) ? pool.filter(i => !i.b) : [], from = one.length ? one : pool.length ? pool : rest; u = from[Math.floor(Math.random() * from.length)].u;
   } else { const n = ok[k + dir] || (S.cfg.loop ? ok[dir > 0 ? 0 : ok.length - 1] : null); u = n && !n.x ? n.u : null; }
   if (u) setPlay({ cur: u, on: true, pos: 0, at: now() + 700, a }); else setPlay({ on: false, pos: 0, end: true, a });
@@ -486,12 +490,12 @@ let lock; async function wake() { try { if (!lock || lock.released) lock = await
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S?.play.on) wake(); });
 
 /* ---------- Şarkı ekleme ---------- */
-function addSongs(list, right, quiet, bulk) {   // [{v,t}], right: beklemeden hemen çal, bulk: hazır listeden (tek tek istenenler bunlardan önce çalar)
+function addSongs(list, right, quiet, bulk, front) {   // [{v,t}], right: beklemeden hemen çal, bulk: hazır listeden (tek tek istenenler bunlardan önce çalar)
   const have = songs(), room4 = (bulk ? MAX_LIST : MAX_SONGS) - have.length; if (list.length > room4) { list = list.slice(0, Math.max(0, room4)); if (!bulk) toast('Sıra en fazla ' + MAX_SONGS + ' şarkı alıyor.'); }
   if (!list.length) return;
   let o = have.length ? have.at(-1).o : 0, gap = 1, firstU, ahead = false;
-  if (!bulk) { let j = have.findIndex(i => i.u === S.play.cur) + 1; while (have[j] && !have[j].b) j++; if (have[j]) { ahead = true; o = j ? have[j - 1].o : have[j].o - 1; gap = (have[j].o - o) * 0.05 / list.length; } }
-  for (const s of list) { const u = rnd(8); firstU ||= u; S.items[u] = { v: s.v, t: s.t || '', by: me.name, o: o += gap, ts: now(), ...(s.l ? { l: s.l } : {}), ...(bulk ? { b: 1 } : {}) }; }
+  if (front) { const f = putNext(); o = f.o - gap; front = f.nx; } else if (!bulk) { let j = have.findIndex(i => i.u === S.play.cur) + 1; while (have[j] && !have[j].b) j++; if (have[j]) { ahead = true; o = j ? have[j - 1].o : have[j].o - 1; gap = (have[j].o - o) * 0.05 / list.length; } }
+  for (const s of list) { const u = rnd(8); firstU ||= u; S.items[u] = { v: s.v, t: s.t || '', by: me.name, o: o += gap, ts: now(), ...(s.l ? { l: s.l } : {}), ...(bulk ? { b: 1 } : {}), ...(front && !right ? { nx: front } : {}) }; }
   if (!bulk) recent(list);
   commit(); titles();
   if (right || !cur() || S.play.end) setPlay({ cur: firstU, on: true, pos: 0, at: now() + 500, a: right ? 'pick' : '' });
@@ -668,12 +672,14 @@ function drawMic() {
 function understand(raw) {
   const text = raw.replace(/[.,!?"“”]+(?=\s|$)|^["“”]/g, ' ').replace(/\s+/g, ' ').trim(), s = text.toLocaleLowerCase('tr'); if (!s) return null;
   const is = re => re.test(s);
-  if (lastVoice && lastVoice.ep === epoch && Date.now() - lastVoice.at < 6e5 && is(/^(yanlış|yanlış oldu|iptal|sil|onu sil|bunu sil|geri al|vazgeç)$/)) { const L = lastVoice; lastVoice = null; if (L.us) { const x = L.us.filter(u => S.items[u] && !S.items[u].d); if (x.length) { drop(x, 'Liste geri alındı'); return { done: 'Liste geri alındı', say: 'Liste geri alındı' }; } } else if (S.items[L.u] && !S.items[L.u].d) { drop([L.u], 'Silindi: ' + L.l[L.k].t); return { done: 'Silindi', say: 'Silindi' }; } }
+  if (lastVoice && lastVoice.ep === epoch && Date.now() - lastVoice.at < 6e5 && is(/^(yanlış|yanlış oldu|iptal|sil|onu sil|bunu sil|geri al|vazgeç)$/)) { const L = lastVoice; lastVoice = null; if (L.us) { const x = L.us.filter(u => S.items[u] && !S.items[u].d); if (x.length) { drop(x, 'Liste geri alındı'); return { done: 'Liste geri alındı', say: 'Liste geri alındı' }; } } else if (L.was && S.items[L.u] && !S.items[L.u].d) { setItem(L.u, L.was); return { done: 'Eski yerine kondu', say: 'Geri alındı' }; } else if (S.items[L.u] && !S.items[L.u].d) { drop([L.u], 'Silindi: ' + L.l[L.k].t); return { done: 'Silindi', say: 'Silindi' }; } }
   if (lastVoice && lastVoice.ep === epoch && Date.now() - lastVoice.at < 6e5 && is(/^(başka|başkası|başka bir şey|diğeri|öteki|değiştir|bu değil|o değil)$/)) return swap();
   const nth = s.match(/^(?:(ilk|birinci|bir|1)|(ikinci|iki|2)|(üçüncü|üç|3)|(dördüncü|dört|4)|(beşinci|beş|5))(?:si|sı|sini|sını|yi|yı|ü|i)?(?: şarkı| şarkıyı)?(?: ekle| çal| olsun)?$/);
   if (nth && shown.length && Date.now() - shownAt < 9e4) { const i = shown[nth.slice(1).findIndex(Boolean)]; if (i) { add1(i, / çal$/.test(s)); return { done: 'Eklendi: ' + i.t }; } }
-  if (is(/^(bu |bunu |şarkıyı |bu şarkıyı )?(geç|atla|sonraki|sıradaki|next|skip)( şarkı| şarkıya geç| şarkıyı çal)?$/)) { if (cur()) step(1, 'next'); return { done: 'Sonraki şarkı' }; }
-  if (is(/^(önceki|geri al|previous)( şarkı| şarkıya dön| şarkıyı çal)?$/)) { if (cur()) step(-1, 'prev'); return { done: 'Önceki şarkı' }; }
+  const c = s.replace(/\b(?:hadi|haydi|lütfen|tamam|abi|kanka|ya|şimdi|hemen)(?=\s|$)/g, ' ').replace(/(^|\s)(?:lütfen|şimdi)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim(), GO = '(?:geç|geçelim|geçsene|geçer misin|geçebilir misin|geçin|geçiver|geçir|atla|atlayalım|atlasana|çal|aç|gelsin|pas)', WHAT = '(?:şarkı|şarkıya|şarkıyı|parça|parçaya|parçayı|müzik|müziğe|müziği)';
+  if (new RegExp('^(?:(?:bu|bunu|şunu|bu ' + WHAT + '|' + WHAT + ') )?(?:geç|geçelim|geçsene|geçer misin|geçebilir misin|geçin|geçiver|geçir|atla|atlayalım|atlasana|pas|pas geç|skip|next)(?: ' + WHAT + ')?$').test(c)
+    || new RegExp('^(?:bir )?(?:sonraki|sonrakine|sonrakini|sıradaki|sıradakine|sıradakini|diğer|diğerine|öbür|öbürüne|next)(?: ' + WHAT + '| song)?(?: ' + GO + ')?$').test(c) || /^(?:başka (?:bir )?şarkı(?:ya)?(?: (?:geç|geçelim|aç|çal))?|(?:bu )?şarkıyı değiştir)$/.test(c)) { if (cur()) step(1, 'next'); return { done: 'Sonraki şarkı' }; }
+  if (new RegExp('^(?:bir )?(?:önceki|öncekine|öncekini|previous)(?: ' + WHAT + ')?(?: (?:dön|dönelim|geri dön|' + GO.slice(3) + ')?$').test(c) || /^(?:geri al|geri dön|geri git|geri)$/.test(c)) { if (cur()) step(-1, 'prev'); return { done: 'Önceki şarkı' }; }
   if (is(/^(müziği |şarkıyı )?(dur|durdur|duraklat|stop|pause)$/)) { if (cur() && S.play.on) toggle(); return { done: 'Durdu' }; }
   if (is(/^(müziği |şarkıyı )?(devam|devam et|devam ettir|başlat|oynat|çal|play)$/)) { if (!S.play.on) toggle(); return { done: 'Çalıyor' }; }
   const v = s.match(/^(?:sesi|sesini|müziğin sesini|müziği)(?: biraz)? (aç|yükselt|artır|arttır|kıs|azalt|düşür)$/);
@@ -695,8 +701,8 @@ function best(l, q) {   // oyundayken liste görünmez: uzun karışıkları, co
 }
 function swap() {   // son eklenenin yerine bir sonraki sonucu koy
   if (lastVoice.us) return { done: 'Başka sonuç yok', say: 'Başka sonuç yok' }; const L = lastVoice, i = L.l[L.k + 1], old = S.items[L.u]; if (!i || !old || old.d) return { done: 'Başka sonuç yok', say: 'Başka sonuç yok' };
-  const u = rnd(8), on = S.play.cur === L.u; S.items[L.u] = { d: 1, ts: Math.max(now(), old.ts + 1) }; S.items[u] = { v: i.v, t: i.t, by: me.name, o: old.o, ts: now(), ...(i.l ? { l: i.l } : {}) }; commit(); titles(); recent([i]);
-  if (on) setPlay({ cur: u, on: true, pos: 0, at: now() + 500, a: 'pick' }); lastVoice = { ...L, u, k: L.k + 1, at: Date.now() }; return { done: 'Değişti: ' + i.t, say: short(i.t) };
+  const u = rnd(8), on = S.play.cur === L.u; S.items[L.u] = L.was ? { ...old, ...L.was, ts: Math.max(now(), old.ts + 1) } : { d: 1, ts: Math.max(now(), old.ts + 1) }; S.items[u] = { v: i.v, t: i.t, by: me.name, o: old.o, ts: now(), ...(old.nx ? { nx: now() } : {}), ...(i.l ? { l: i.l } : {}) }; commit(); titles(); recent([i]);
+  if (on) setPlay({ cur: u, on: true, pos: 0, at: now() + 500, a: 'pick' }); lastVoice = { ...L, u, k: L.k + 1, at: Date.now(), was: null }; return { done: 'Değişti: ' + i.t, say: short(i.t) };
 }
 /* Dinleme penceresi */
 const levels = Array(44).fill(0); let waveOn = false, sheetT;
@@ -744,7 +750,7 @@ async function talk(byKey) {
   }
   clearTimeout(w); if (!mine()) return stream.getTracks().forEach(t => t.stop());
   if (CLOUD) fetch(CLOUD).catch(() => {});   // bağlantıyı şimdiden aç
-  const me2 = live = { stream, sr: null, srText: '', srDead: true }; if (game) tone('mic'); const skip = game ? 0.3 : 0;   // kendi bip sesimizi konuşma sanma micList(stream);
+  const me2 = live = { stream, sr: null, srText: '', srDead: true }; if (game) tone('mic'); const skip = game ? 0.3 : 0; micList(stream);   // skip: kendi bip sesimizi konuşma sanma
   const ctx = me2.ctx = new AudioContext(); ctx.resume(); const src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(2048, 1, 1), mute = ctx.createGain(); mute.gain.value = 0; src.connect(node); node.connect(mute); mute.connect(ctx.destination);
   const pcm = [], step2 = 2048 / ctx.sampleRate; let time = 0, noise = 0, loud = 0, quiet = 0, spoke = false, peak = 0, over = false, from = -1, early = null;
   const solve = () => { const ac = new AbortController(), j = { ac }; j.p = transcribe(pcm.slice(Math.max(0, from - 8)), ctx.sampleRate, ac).then(t => ({ t }), e => ({ e })); return j; };
@@ -796,10 +802,12 @@ async function heard(t, id) {
   if (!r.l.length) return sheet('Bulamadım', '"' + x.q + '" için sonuç çıkmadı.', again);
   if (game) {
     const ep = epoch; try { const d = await details(r.l.map(y => y.v)), l = r.l.filter(y => d[y.v]?.ok).map(y => ({ ...y, l: d[y.v].l })); if (l.length) r.l = l; } catch {} if (ep !== epoch || id !== talkId) return;   // süreler: uzun karışığı ele
-    game = false; r.l = best(r.l, x.q); const i = r.l[0], q = songs().find(y => y.v === i.v && !y.x), bye = [['Kapat', closeTalk]]; tone('ok');
-    if (q && !x.now) { speak('Zaten sırada: ' + short(i.t)); return sheet('Zaten sırada', i.t, bye, { bye: 3000 }); }
-    let u; if (q) { u = q.u; setPlay({ cur: u, on: true, pos: 0, at: now() + 500, a: 'pick' }); } else { u = addSongs([i], x.now, true); lastVoice = { u, l: r.l, k: 0, at: Date.now(), ep: epoch }; }
-    const on = S.play.cur === u; speak((on ? 'Çalıyor: ' : 'Eklendi: ') + short(i.t)); return sheet(on ? 'Çalıyor' : 'Sıraya eklendi', i.t, bye, { bye: 3000 });
+    game = false; r.l = best(r.l, x.q); const i = r.l[0], q = songs().find(y => y.v === i.v && !y.x), bye = [['Kapat', closeTalk]];
+    if (q && q.u === S.play.cur && S.play.on && !x.now) { tone('ok'); speak('Zaten çalıyor'); return sheet('Zaten çalıyor', i.t, bye, { bye: 3000 }); }
+    let u, was; if (q) { u = q.u; was = { o: q.o, nx: q.nx || 0 }; if (x.now || u === S.play.cur) setPlay({ cur: u, on: true, pos: 0, at: now() + 500, a: 'pick' }); else setItem(u, putNext()); } else u = addSongs([i], x.now, true, false, true);
+    if (!u) { tone('bad'); speak('Sıra dolu'); return sheet('Sıra dolu', 'Şarkı eklemek için sıradan birkaç şarkı sil.', bye, { bye: 5000 }); }
+    lastVoice = { u, l: r.l, k: 0, at: Date.now(), ep: epoch, was }; tone('ok');
+    const on = S.play.cur === u; speak((on ? 'Çalıyor: ' : 'Sıradaki: ') + short(i.t)); return sheet(on ? 'Çalıyor' : 'Sıradaki şarkı', i.t, bye, { bye: 3000 });
   }
   sheet(x.q, x.now ? 'Çalmak istediğine bas' : 'Eklemek istediğine bas', [['Tekrar söyle', () => talk(), 'main'], ['Bitti', closeTalk]], { list: r.l, right: x.now });
 }
