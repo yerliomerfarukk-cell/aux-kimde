@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Aux kimde? oyun kısayolu",
+  "version": "1.0",
+  "description": "Oyundan çıkmadan şarkı ekle, geç, durdur. Yalnızca Aux kimde? sitesinde çalışır.",
+  "icons": { "128": "simge.png" },
+  "permissions": ["scripting"],
+  "host_permissions": ["https://yerliomerfarukk-cell.github.io/*"],
+  "background": { "service_worker": "arka.js" },
+  "content_scripts": [{ "matches": ["https://yerliomerfarukk-cell.github.io/aux-kimde/*"], "js": ["sayfa.js"], "run_at": "document_start" }],
+  "commands": {
+    "sarki": { "suggested_key": { "default": "Ctrl+Shift+1" }, "description": "Mikrofonu aç, şarkı söyle", "global": true },
+    "sonraki": { "description": "Sonraki şarkı", "global": true },
+    "onceki": { "description": "Önceki şarkı", "global": true },
+    "durdur": { "description": "Durdur / başlat", "global": true }
+  }
+}

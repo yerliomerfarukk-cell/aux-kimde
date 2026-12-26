@@ -125,20 +125,28 @@ details ol{margin:8px 0;padding-left:20px}
 #list .song small{font-size:13px}
 .grip{touch-action:none;cursor:grab;width:32px}
 #empty{padding:22px 0;color:var(--soft)}
-#sheet{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:#16060cd9}
-#sheet .card{width:min(520px,100%);max-height:100%;overflow:auto;background:var(--pink);color:#2b0d18;border-radius:24px;padding:24px;display:grid;gap:14px;text-align:center}
+#sheet,#gk{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:#16060cd9}
+#sheet .card,#gk .card{width:min(520px,100%);max-height:100%;overflow:auto;background:var(--pink);color:#2b0d18;border-radius:24px;padding:24px;display:grid;gap:14px;text-align:center}
 #wave{width:100%;height:110px;display:block}
 #said{font-family:Unbounded,Figtree,sans-serif;font-weight:600;font-size:clamp(20px,5vw,28px);line-height:1.2;overflow-wrap:anywhere;min-height:1.2em}
 #sub{color:#5a1730;font-weight:500}
 #got{text-align:left;background:#2b0d18;color:var(--ink);border-radius:16px;padding:6px;max-height:46vh;overflow:auto}
 #got :focus-visible{outline-color:var(--butter)}
+#gk .card{scrollbar-width:thin;scrollbar-color:#2b0d18 transparent;text-align:left;gap:16px;width:min(600px,100%)}
+#gk h2{font-size:24px}#gk h3{margin:0 0 4px;font-size:17px;font-weight:700}#gk p,#gk ol{margin:0}#gk ol{padding-left:20px;display:grid;gap:4px;margin-top:8px}
+#gk section{background:#ffc4d6;border-radius:16px;padding:14px;display:grid;gap:8px}
+#gk select{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 10px;border:0;border-radius:12px;background:#fff;color:#2b0d18}
+#gk a{color:#2b0d18;font-weight:700}#gk .do{background:#2b0d18;color:var(--ink);font-weight:700;padding:0 18px;justify-self:start}#gk .do:hover{background:#451527}
+#gk label.chk{display:flex;gap:10px;align-items:center;min-height:36px;font-weight:500}#gk input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:#2b0d18;flex:none}
+#gk .got{background:var(--butter);border-radius:10px;padding:8px 12px;font-weight:700}
+#gk kbd{font:inherit;font-weight:700;background:#2b0d18;color:var(--ink);border-radius:7px;padding:2px 9px;white-space:nowrap}
 #acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #acts button{padding:0 18px;font-weight:700;background:#2b0d18;color:var(--ink)}
 #acts button:hover{background:#451527}
 #acts button.main{background:var(--butter);color:#2b0d18}
 #pickmic{display:grid;gap:4px;text-align:left;font-size:14px;font-weight:500}
 #pickmic select{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 10px;border:0;border-radius:12px;background:#ffc4d6;color:#2b0d18}
-#sheet :focus-visible{outline-color:#2b0d18}
+#sheet :focus-visible,#gk :focus-visible{outline-color:#2b0d18}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:#2b0d18;font-weight:500;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100vw - 32px);z-index:9}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 8px 6px 18px}#toast button{background:#2b0d18;color:var(--ink);font-weight:700;padding:0 14px;flex:none}
@@ -206,6 +214,7 @@ details ol{margin:8px 0;padding-left:20px}
         <button class="quiet" type="button" id="mic" title="Kısayol: V tuşu"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11h2a4 4 0 008 0h2a6 6 0 01-5 5.900V21h-2v-4.100A6 6 0 016 11z"/></svg><span id="mictext">Şarkıyı söyle</span></button>
         <button class="quiet" type="button" id="hands" aria-pressed="false" title="Sayfa sürekli dinler, sadece 'müzik' diye başlayan cümlelere uyar">Eller serbest</button>
         <button class="quiet" type="button" id="lang" title="Yabancı şarkı adları için İngilizceye geç"></button>
+        <button class="quiet" type="button" id="gkopen">Oyun kısayolu</button>
       </div>
       <p id="heard" class="soft" role="status"></p>
       <div id="found" hidden>
@@ -231,6 +240,20 @@ details ol{margin:8px 0;padding-left:20px}
   <div id="got" class="hits" hidden></div>
   <div id="acts"></div>
   <label id="pickmic" hidden>Mikrofon<select id="mics"></select></label>
+</div></div>
+<div id="gk" role="dialog" aria-modal="true" aria-labelledby="gkt" hidden><div class="card">
+  <h2 id="gkt">Oyundan çıkmadan şarkı ekle</h2>
+  <p>Oyundayken tuşa bas, "bip"ten sonra şarkıyı söyle. İlk sonuç kendiliğinden sıraya girer. Bu sekme açık kalsın yeter. İlk sefer aşağıdaki "Şimdi dene"ye basıp mikrofona izin ver.</p>
+  <section><h3>Klavyendeki medya tuşları</h3>
+    <p><kbd>&#9198;&#xFE0E;</kbd> önceki, <kbd>&#9197;&#xFE0E;</kbd> sonraki, <kbd>&#9199;&#xFE0E;</kbd> durdur veya başlat. Oyundayken de çalışır, kurulum istemez.</p>
+    <label>Mikrofonu açan medya tuşu<select id="mkey"><option value="">Yok</option><option value="playpause">Oynat / duraklat</option><option value="stop">Durdur (kare)</option><option value="previoustrack">Önceki şarkı</option><option value="nexttrack">Sonraki şarkı</option></select></label>
+    <p id="mkgot" role="status">Çalıştığını görmek için şimdi bir medya tuşuna bas.</p></section>
+  <section id="ext"></section>
+  <section><h3>Oyundayken ne duyayım?</h3>
+    <label class="chk"><input type="checkbox" id="bipon"> Bip sesleri</label>
+    <label class="chk"><input type="checkbox" id="sayon"> Eklenen şarkının adını söyle</label></section>
+  <p>Yanlış şarkı eklendiyse tuşa basıp "yanlış" de, siler. "Başka" dersen sıradaki sonucu dener. "Geç" ve "durdur" da çalışır.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="main" type="button" id="gktry">Şimdi dene</button><button class="do" type="button" id="gkclose">Kapat</button></div>
 </div></div>
 <div id="toast" role="status"></div>
 
@@ -542,10 +565,24 @@ const NOSR = /OPR\/|Opera|Vivaldi/.test(navigator.userAgent) || !!navigator.brav
 const SR = NOSR ? null : window.SpeechRecognition || window.webkitSpeechRecognition, WAKE = /^(müzik|muzik|music)(?=[\s,.:!]|$)[\s,.:!]*/iu;
 const INAPP = /\b(Claude|Electron|Discord|Slack)\/|Instagram|FBAN|FBAV|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent), PHONE = matchMedia('(pointer:coarse)').matches;
 const NOMIC = 'Bu pencere mikrofona izin vermiyor. Oda linkini kopyalayıp Chrome veya Edge\'de aç, orada çalışır.';
+let game = false, speaking = false, lastVoice = null;   // game: kısayolla açıldı, ilk sonuç kendiliğinden eklenir
 let mode = '', lang = store.get('lang', 'tr-TR'), heardT;   // mode: '' kapalı, 'one' tek cümle, 'hands' sürekli
-const setVol = () => { if (ytReady) yt.setVolume(mode === 'one' ? Math.round(volume * 0.05) : volume); };   // dinlerken müziği kıs
+const setVol = () => { if (ytReady) yt.setVolume(Math.round(volume * (mode === 'one' ? 0.05 : speaking ? 0.3 : 1))); };   // dinlerken müziği kıs
 const HANDS = 'Dinliyorum. "Müzik" diye başla: "Müzik, Tarkan Kuzu Kuzu" ya da "Müzik, geç"';
 const say = (t, keep) => { $('heard').textContent = t; clearTimeout(heardT); if (!keep) heardT = setTimeout(() => { $('heard').textContent = mode === 'hands' ? HANDS : ''; }, 6000); };
+/* Oyundayken ekranı görmeden anlaşılsın: kısa sesler ve şarkı adı */
+let bipCtx; function tone(k) {   // mic: dinliyorum, ok: oldu, bad: olmadı
+  if (!store.get('bip', true)) return; try {
+    bipCtx ||= new AudioContext(); bipCtx.resume(); const t = bipCtx.currentTime + 0.01;
+    ({ mic: [[660, 0], [990, 0.09]], ok: [[784, 0], [1047, 0.09], [1319, 0.18]], bad: [[330, 0], [220, 0.13]] })[k].forEach(([f, d]) => { const o = bipCtx.createOscillator(), g = bipCtx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.16, t + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.14); o.connect(g); g.connect(bipCtx.destination); o.start(t + d); o.stop(t + d + 0.16); });
+  } catch {}
+}
+const short = t => t.replace(/[([【][^)\]】]*[)\]】]/g, ' ').replace(/#\S+/g, ' ').replace(/\b(official|music|video|audio|lyrics?|klip|hd|4k|visuali[sz]er|mv)\b/gi, ' ').replace(/[^\p{L}\p{N}\s'&-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 70);
+function speak(t) {   // yalnızca Türkçe ses varsa
+  if (!store.get('soyle', true) || !window.speechSynthesis) return; const v = speechSynthesis.getVoices().find(v => /^tr/i.test(v.lang)); if (!v) return;
+  const u = new SpeechSynthesisUtterance(t), end = () => { if (speaking === u) { speaking = false; setVol(); } }; u.voice = v; u.lang = v.lang; u.rate = 1.1; u.onend = u.onerror = end; speechSynthesis.cancel(); speaking = u; setVol(); setTimeout(() => speechSynthesis.speak(u), 380); setTimeout(end, 8000);
+}
+window.speechSynthesis?.getVoices();
 function drawMic() {
   $('mic').classList.toggle('live', mode === 'one'); $('mictext').textContent = mode === 'one' ? 'Dinliyorum' : 'Şarkıyı söyle';
   $('hands').setAttribute('aria-pressed', mode === 'hands'); $('lang').textContent = lang === 'tr-TR' ? 'Türkçe' : 'English'; $('lang').setAttribute('aria-label', 'Dinleme dili: ' + $('lang').textContent); setVol();
@@ -554,6 +591,8 @@ function drawMic() {
 function understand(raw) {
   const text = raw.replace(/[.,!?"“”]+(?=\s|$)|^["“”]/g, ' ').replace(/\s+/g, ' ').trim(), s = text.toLocaleLowerCase('tr'); if (!s) return null;
   const is = re => re.test(s);
+  if (lastVoice && lastVoice.ep === epoch && Date.now() - lastVoice.at < 6e5 && is(/^(yanlış|yanlış oldu|iptal|sil|onu sil|bunu sil|geri al|vazgeç)$/)) { const L = lastVoice; lastVoice = null; if (S.items[L.u] && !S.items[L.u].d) { drop([L.u], 'Silindi: ' + L.l[L.k].t); return { done: 'Silindi', say: 'Silindi' }; } }
+  if (lastVoice && lastVoice.ep === epoch && Date.now() - lastVoice.at < 6e5 && is(/^(başka|başkası|başka bir şey|diğeri|öteki|değiştir|bu değil|o değil)$/)) return swap();
   const nth = s.match(/^(?:(ilk|birinci|bir|1)|(ikinci|iki|2)|(üçüncü|üç|3)|(dördüncü|dört|4)|(beşinci|beş|5))(?:si|sı|sini|sını|yi|yı|ü|i)?(?: şarkı| şarkıyı)?(?: ekle| çal| olsun)?$/);
   if (nth && shown.length && Date.now() - shownAt < 9e4) { const i = shown[nth.slice(1).findIndex(Boolean)]; if (i) { add1(i, / çal$/.test(s)); return { done: 'Eklendi: ' + i.t }; } }
   if (is(/^(bu |bunu |şarkıyı |bu şarkıyı )?(geç|atla|sonraki|sıradaki|next|skip)( şarkı| şarkıya geç| şarkıyı çal)?$/)) { if (cur()) step(1, 'next'); return { done: 'Sonraki şarkı' }; }
@@ -568,6 +607,11 @@ function understand(raw) {
   return q ? { q, now } : null;
 }
 
+function swap() {   // son eklenenin yerine bir sonraki sonucu koy
+  const L = lastVoice, i = L.l[L.k + 1], old = S.items[L.u]; if (!i || !old || old.d) return { done: 'Başka sonuç yok', say: 'Başka sonuç yok' };
+  const u = rnd(8), on = S.play.cur === L.u; S.items[L.u] = { d: 1, ts: Math.max(now(), old.ts + 1) }; S.items[u] = { v: i.v, t: i.t, by: me.name, o: old.o, ts: now(), ...(i.l ? { l: i.l } : {}) }; commit(); titles(); recent([i]);
+  if (on) setPlay({ cur: u, on: true, pos: 0, at: now() + 500, a: 'pick' }); lastVoice = { ...L, u, k: L.k + 1, at: Date.now() }; return { done: 'Değişti: ' + i.t, say: short(i.t) };
+}
 /* Dinleme penceresi */
 const levels = Array(44).fill(0); let waveOn = false, sheetT;
 function wave() {   // konuştukça titreyen aux kablosu
@@ -581,6 +625,7 @@ function wave() {   // konuştukça titreyen aux kablosu
   g.fillStyle = '#2b0d18'; g.fillRect(end + 62, m - 8, 4, 16); g.fillRect(end + 80, m - 8, 4, 16);
 }
 function sheet(said, sub = '', acts = [['Vazgeç', closeTalk]], extra = {}) {   // extra.list: sonuçlar
+  if (game && (acts === again || extra.bad)) { game = false; tone('bad'); speak(said); extra = { ...extra, bye: 5000 }; }
   clearTimeout(sheetT); if ($('sheet').hidden) { $('sheet').hidden = false; waveOn = !matchMedia('(prefers-reduced-motion:reduce)').matches; wave(); }
   $('said').textContent = said; $('sub').textContent = sub; $('sub').hidden = !sub; $('wave').hidden = !!extra.list;
   $('got').hidden = !extra.list; if (extra.list) results($('got'), extra.list, extra.right);
@@ -594,7 +639,8 @@ const again = [['Tekrar söyle', () => talk(), 'main'], ['Kapat', () => closeTal
 let talkId = 0, live = null, resume = false;
 function hush() { if (!live) return; const l = live; live = null; try { l.sr?.abort(); } catch {} l.stream?.getTracks().forEach(t => t.stop()); l.ctx?.close().catch(() => {}); clearTimeout(l.t); }
 function closeTalk() { talkId++; hush(); waveOn = false; clearTimeout(sheetT); $('sheet').hidden = true; $('acts').dataset.k = ''; mode = ''; drawMic(); if (resume) { resume = false; listen('hands'); } }
-async function talk() {
+async function talk(byKey) {
+  game = byKey === true;
   if (mode === 'hands') { resume = true; listen(''); }
   const id = ++talkId; hush(); mode = 'one'; drawMic(); levels.fill(0); const mine = () => id === talkId;
   const srOk = SR && Date.now() - store.get('srbad', 0) > 6 * 3600e3; if (PHONE && srOk) return phoneTalk(id);
@@ -606,13 +652,13 @@ async function talk() {
     catch (e) { if (!want || e.name === 'NotAllowedError') throw e; store.set('mic', ''); stream = await navigator.mediaDevices.getUserMedia({ audio: base }); }
   } catch (e) {
     clearTimeout(w); if (!mine()) return; mode = ''; drawMic(); const n = e.name;
-    if (n === 'NotAllowedError' && INAPP) return sheet('Mikrofon burada kapalı', NOMIC, [['Oda linkini kopyala', () => $('share').click(), 'main'], ['Kapat', closeTalk]]);
+    if (n === 'NotAllowedError' && INAPP) return sheet('Mikrofon burada kapalı', NOMIC, [['Oda linkini kopyala', () => $('share').click(), 'main'], ['Kapat', closeTalk]], { bad: true });
     return sheet(n === 'NotAllowedError' ? 'Mikrofon izni kapalı' : n === 'NotFoundError' ? 'Mikrofon bulunamadı' : n === 'NotReadableError' ? 'Mikrofon açılamadı' : 'Mikrofona ulaşılamadı',
       n === 'NotAllowedError' ? 'Adres çubuğunun solundaki simgeye tıkla, Mikrofon\'u aç, sonra tekrar dene. Orada açıksa Windows Ayarları > Gizlilik > Mikrofon\'a bak.' : n === 'NotFoundError' ? 'Bir mikrofon veya kulaklık tak, tekrar dene.' : 'Başka bir program mikrofonu tek başına kullanıyor olabilir. (' + (n || e) + ')', again);
   }
   clearTimeout(w); if (!mine()) return stream.getTracks().forEach(t => t.stop());
   if (CLOUD) fetch(CLOUD).catch(() => {});   // bağlantıyı şimdiden aç
-  const me2 = live = { stream, sr: null, srText: '', srDead: true }; micList(stream);
+  const me2 = live = { stream, sr: null, srText: '', srDead: true }; if (game) tone('mic'); const skip = game ? 0.3 : 0;   // kendi bip sesimizi konuşma sanma micList(stream);
   const ctx = me2.ctx = new AudioContext(); ctx.resume(); const src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(2048, 1, 1), mute = ctx.createGain(); mute.gain.value = 0; src.connect(node); node.connect(mute); mute.connect(ctx.destination);
   const pcm = [], step2 = 2048 / ctx.sampleRate; let time = 0, noise = 0, loud = 0, quiet = 0, spoke = false, peak = 0, over = false, from = -1, early = null;
   const solve = () => { const ac = new AbortController(), j = { ac }; j.p = transcribe(pcm.slice(Math.max(0, from - 8)), ctx.sampleRate, ac).then(t => ({ t }), e => ({ e })); return j; };
@@ -630,13 +676,13 @@ async function talk() {
   node.onaudioprocess = e => {
     const d = e.inputBuffer.getChannelData(0); let sum = 0; for (let i = 0; i < d.length; i++) sum += d[i] * d[i]; const rms = Math.sqrt(sum / d.length); time += step2; pcm.push(d.slice()); peak = Math.max(peak, rms);
     levels.push(Math.min(1, rms * 9)); levels.shift();
-    if (time < 0.3) { noise = Math.max(noise, rms); return; }
+    if (time < skip) return; if (time < skip + 0.3) { noise = Math.max(noise, rms); return; }
     const talking = rms > Math.max(0.01, Math.min(noise, 0.03) * 2.2);
     if (talking) { if (from < 0) from = pcm.length; loud += step2; quiet = 0; if (loud > 0.12) spoke = true; if (early) { early.ac.abort(); early = null; } } else { quiet += step2; if (quiet > 0.25) { loud = 0; if (!spoke) from = -1; } noise = noise * 0.97 + rms * 0.03; }
     if (spoke && quiet > 0.32 && !early && me2.srDead && CLOUD) { const j = early = solve(); j.p.then(r => { if (early === j && !over && r.t && quiet > 0.5) stop(); }); }   // daha susarken çözmeye başla
     if ((spoke && quiet > (me2.srDead ? 0.85 : 1.1)) || time > 10 || (!spoke && !me2.srText && time > 7)) stop(); else if (Math.floor(time / step2) % 10 === 0) show();
   };
-  show();
+  me2.stop = stop; show();
   if (srOk && !PHONE) {
     const sr = me2.sr = new SR(); me2.srDead = false; sr.lang = lang; sr.interimResults = true; sr.maxAlternatives = 1;
     sr.onresult = e => { let t = '', fin = false; for (const x of e.results) { t += x[0].transcript; fin = x.isFinal; } me2.srText = t.trim(); if (over !== 'done') { if (fin && me2.srText) finish(me2.srText); else show(); } };
@@ -657,11 +703,17 @@ function phoneTalk(id) {   // telefonda mikrofonu aynı anda iki yer kullanamaz;
 }
 async function heard(t, id) {
   mode = ''; drawMic(); const x = understand(t); if (!x) return sheet('Anlayamadım', 'Sanatçıyı ve şarkıyı birlikte söylemeyi dene.', again);
-  if (x.done) return sheet(x.done, '', [['Kapat', closeTalk]], { bye: 1300 });
+  if (x.done) { if (game) { tone('ok'); if (x.say) speak(x.say); } return sheet(x.done, '', [['Kapat', closeTalk]], { bye: 1300 }); }
   sheet(x.q, 'YouTube\'da arıyorum'); const r = await find(x.q); if (id !== talkId) return;
   if (r.nokey) { closeTalk(); $('q').value = x.q; search(x.q); $('keybox').open = true; return $('found').scrollIntoView({ block: 'center' }); }
-  if (r.error) return sheet('Arama çalışmadı', r.error, [['Kapat', closeTalk]]);
+  if (r.error) return sheet('Arama çalışmadı', r.error, [['Kapat', closeTalk]], { bad: true });
   if (!r.l.length) return sheet('Bulamadım', '"' + x.q + '" için sonuç çıkmadı.', again);
+  if (game) {
+    game = false; const i = r.l[0], q = songs().find(y => y.v === i.v && !y.x), bye = [['Kapat', closeTalk]]; tone('ok');
+    if (q && !x.now) { speak('Zaten sırada: ' + short(i.t)); return sheet('Zaten sırada', i.t, bye, { bye: 3000 }); }
+    let u; if (q) { u = q.u; setPlay({ cur: u, on: true, pos: 0, at: now() + 500, a: 'pick' }); } else { u = addSongs([i], x.now, true); lastVoice = { u, l: r.l, k: 0, at: Date.now(), ep: epoch }; }
+    const on = S.play.cur === u; speak((on ? 'Çalıyor: ' : 'Eklendi: ') + short(i.t)); return sheet(on ? 'Çalıyor' : 'Sıraya eklendi', i.t, bye, { bye: 3000 });
+  }
   sheet(x.q, x.now ? 'Çalmak istediğine bas' : 'Eklemek istediğine bas', [['Tekrar söyle', () => talk(), 'main'], ['Bitti', closeTalk]], { list: r.l, right: x.now });
 }
 async function micList(stream) {
@@ -704,9 +756,57 @@ function listen(m) {
 $('mic').onclick = () => mode === 'one' ? closeTalk() : talk();
 $('hands').onclick = () => { fails = 0; listen(mode === 'hands' ? '' : 'hands'); };
 $('lang').onclick = () => { lang = lang === 'tr-TR' ? 'en-US' : 'tr-TR'; store.set('lang', lang); drawMic(); if (mode === 'hands') listen('hands'); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && (mode === 'one' || !$('sheet').hidden)) closeTalk(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && (mode === 'one' || !$('sheet').hidden)) closeTalk(); if (e.key === 'Escape') closeGk(); });
 $('sheet').onclick = e => { if (e.target === $('sheet')) closeTalk(); };
 if (!SR || PHONE) $('hands').hidden = true;   // telefonda her dinleme bip sesi çıkarıyor
+
+/* ---------- Oyun kısayolları ----------
+   Medya tuşları: sayfanın kendisi sessiz bir ses çalarsa tarayıcı ⏮ ⏯ ⏭ tuşlarını, oyun öndeyken bile, buraya yollar.
+   Diğer tuşlar: tarayıcı eklentisi (kisayol/) basılan tuşu sayfaya haber verir. */
+function quick() {   // kısayol: dinle, tekrar basılırsa bitir
+  if (!room) return; if (!ready) return tone('bad'); if (mode === 'one') return live?.stop ? live.stop() : closeTalk(); talk(true);
+}
+const skipTo = d => cur() && (d < 0 && expected() > 5 ? setPlay({ pos: 0, a: 'prev' }) : step(d, d < 0 ? 'prev' : 'next'));
+const MKEYS = { previoustrack: 'Önceki şarkı', nexttrack: 'Sonraki şarkı', playpause: 'Oynat / duraklat', stop: 'Durdur' };
+let hush1; function media(a) {
+  const k = a === 'play' || a === 'pause' ? 'playpause' : a;
+  if (!$('gk').hidden) { $('mkgot').className = 'got'; $('mkgot').textContent = '"' + MKEYS[k] + '" tuşu algılandı. ' + ($('mkey').value === k ? 'Oyunda mikrofonu açacak.' : 'Çalışıyor.'); return; }
+  if (!room) return; if (store.get('mkey', '') === k) return quick();
+  if (k === 'nexttrack') skipTo(1); else if (k === 'previoustrack') skipTo(-1); else if (k === 'stop') { if (S.play.on) toggle(); } else toggle();   // sessiz ses hep çaldığı için tarayıcı hep 'pause' yollar
+}
+function mediaKeys() {
+  if (PHONE || hush1 || !navigator.mediaSession) return; const n = 8000 * 12, v = new DataView(new ArrayBuffer(44 + n)), str = (at, t) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));   // 12 sn sessizlik
+  str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  hush1 = new Audio(URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' }))); hush1.loop = true; hush1.play().catch(() => { hush1 = null; });
+  for (const a of ['play', 'pause', 'stop', 'previoustrack', 'nexttrack']) try { navigator.mediaSession.setActionHandler(a, () => media(a)); } catch {}
+}
+let shownMeta = ''; function drawMedia() {
+  if (!hush1) return; const i = cur(), id = room + (i ? i.v + i.t : ''); navigator.mediaSession.playbackState = i && S.play.on ? 'playing' : 'paused'; if (id === shownMeta) return; shownMeta = id;
+  try { navigator.mediaSession.metadata = new MediaMetadata({ title: i ? i.t || 'Aux kimde?' : 'Sıra boş', artist: i ? 'Aux ' + at(i.by) : 'Aux kimde?', artwork: i ? [{ src: 'https://i.ytimg.com/vi/' + i.v + '/mqdefault.jpg', sizes: '320x180', type: 'image/jpeg' }] : [] }); } catch {}
+}
+let ext = null;   // eklenti kuruluysa: [{ad, tus}]
+addEventListener('message', e => {
+  if (e.source !== window || e.origin !== location.origin || !e.data?.aux) return; const k = e.data.aux;
+  if (k === 'hazir') { ext = e.data.tuslar || []; drawExt(); } else if (k === 'sarki') quick(); else if (k === 'sonraki') room && skipTo(1); else if (k === 'onceki') room && skipTo(-1); else if (k === 'durdur') room && toggle();
+});
+const askExt = t => postMessage({ auxIste: t }, location.origin);
+function drawExt() {
+  const b = $('ext'), h = el('h3', '', 'İstediğin başka bir tuş'); b.replaceChildren(h); const p = t => { const x = el('p', '', t); b.append(x); return x; };
+  if (ext) {
+    const s = ext.find(x => x.ad === 'sarki')?.tus, x = p(''); x.append('Eklenti kurulu. Mikrofonu açan tuş: ', el('kbd', '', s || 'henüz seçilmedi'));
+    const c = el('button', 'do', 'Tuşları değiştir'); c.type = 'button'; c.onclick = () => askExt('ayar'); b.append(c); p('Açılan sayfada tuşa ata, yanında seçenek çıkarsa "Genel" (Global) seç. "Genel" değilse oyundayken çalışmaz.');
+  } else {
+    p('Ctrl veya Alt ile istediğin tuşu seçebilmek için küçük bir eklenti gerekiyor. Bir kez kurulur, sadece bu sitede çalışır.'); const o = el('ol'), li = (...t) => { const l = el('li'); l.append(...t); o.append(l); }, a = el('a', '', 'Eklentiyi indir'); a.href = 'aux-kimde-kisayol.zip'; a.download = '';
+    li(a, ' ve zip dosyasını bir klasöre çıkar.'); li('Adres çubuğuna ', el('kbd', '', /OPR\//.test(navigator.userAgent) ? 'opera://extensions' : /Edg\//.test(navigator.userAgent) ? 'edge://extensions' : 'chrome://extensions'), ' yaz, "Geliştirici modu"nu aç.'); li('"Paketlenmemiş öğe yükle"ye bas, çıkardığın klasörü seç.'); li('Buraya dön. Tuşun hazır: ', el('kbd', '', 'Ctrl+Shift+1')); b.append(o);
+  }
+}
+$('gkopen').onclick = () => { closeTalk(); $('gk').hidden = false; $('mkey').value = store.get('mkey', ''); $('bipon').checked = store.get('bip', true); $('sayon').checked = store.get('soyle', true); $('mkgot').className = ''; $('mkgot').textContent = 'Çalıştığını görmek için şimdi bir medya tuşuna bas.'; drawExt(); askExt('bilgi'); mediaKeys(); $('gktry').focus({ preventScroll: true }); };
+const closeGk = () => { $('gk').hidden = true; }; $('gkclose').onclick = closeGk; $('gk').onclick = e => { if (e.target === $('gk')) closeGk(); };
+$('gktry').onclick = () => { closeGk(); quick(); };
+$('mkey').onchange = e => { store.set('mkey', e.target.value); $('mkgot').className = 'got'; $('mkgot').textContent = e.target.value ? '"' + MKEYS[e.target.value] + '" artık mikrofonu açıyor. Denemek için tuşa bas.' : 'Medya tuşları şarkıları yönetiyor.'; };
+$('bipon').onchange = e => { store.set('bip', e.target.checked); tone('ok'); }; $('sayon').onchange = e => { store.set('soyle', e.target.checked); if (e.target.checked) { speak('Eklendi'); if (!speaking) toast('Bilgisayarında Türkçe okuma sesi yok, sadece bip duyacaksın.'); } };
+addEventListener('focus', () => { if (!$('gk').hidden) askExt('bilgi'); });
+if (PHONE) $('gkopen').hidden = true;
 
 /* ---------- Çizim ---------- */
 let sig = '', dragging = false;
@@ -726,6 +826,7 @@ function draw() {
   $('count').textContent = l.length ? l.length + ' şarkı' + (sum ? ', ' + long : '') : 'Sıra'; $('keep').hidden = !l.length; marks.forEach(f => f());
   const name = roomName(); $('roomname').firstChild.textContent = name; if (room && remembered !== room + name) { remembered = room + name; remember(); } $('empty').hidden = l.length > 0; $('clear').hidden = $('copyall').hidden = !l.length;
   drawPlay(); drawPeople();
+  drawMedia();
   const s = S.play.cur + canon(l); if (s === sig || dragging) return; sig = s;
   const focus = document.activeElement?.dataset?.f;
   $('list').replaceChildren(...l.map(row));
@@ -756,7 +857,7 @@ function move(u, to) { const l = songs(), a = l.slice(0, to).filter(i => i.u !==
 
 /* ---------- Düğmeler ---------- */
 const copy = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch { toast(t); } };
-$('play').onclick = toggle; $('next').onclick = () => cur() && step(1, 'next'); $('prev').onclick = () => cur() && (expected() > 5 ? setPlay({ pos: 0, a: 'prev' }) : step(-1, 'prev'));
+$('play').onclick = toggle; $('next').onclick = () => skipTo(1); $('prev').onclick = () => skipTo(-1);
 $('shuf').onclick = () => { setCfg({ shuf: !S.cfg.shuf }); toast(S.cfg.shuf ? 'Karışık çalıyor' : 'Sırayla çalıyor'); };
 $('loop').onclick = () => { setCfg({ loop: !S.cfg.loop }); toast(S.cfg.loop ? 'Liste bitince başa dönecek' : 'Liste bitince duracak'); };
 $('seek').oninput = () => { seeking = true; $('t0').textContent = mmss($('seek').value); };
@@ -782,10 +883,10 @@ $('keyform').onsubmit = e => { e.preventDefault(); const k = $('key').value.trim
 addEventListener('keydown', e => {
   if (!S || !room || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const tag = e.target.tagName;
   if (e.code === 'Space' && !/^(INPUT|BUTTON|SUMMARY|A)$/.test(tag)) { e.preventDefault(); toggle(); }
-  const typing = /^(INPUT|SELECT)$/.test(tag) || !$('sheet').hidden || !room;
+  const typing = /^(INPUT|SELECT)$/.test(tag) || !$('sheet').hidden || !$('gk').hidden || !room;
   if (e.key === '/' && !typing) { e.preventDefault(); $('q').focus(); }
   if (e.code === 'KeyN' && !typing && cur()) step(1, 'next');
-  if (e.code === 'KeyV' && room && tag !== 'INPUT' && tag !== 'SELECT' && $('sheet').hidden) $('mic').click();
+  if (e.code === 'KeyV' && room && tag !== 'INPUT' && !typing) $('mic').click();
 });
 
 /* ---------- Giriş ---------- */
@@ -818,7 +919,7 @@ async function enter(code, name) {   // code boşsa yeni oda
   if (going) return; if (!window.mqtt || !crypto.subtle) return toast(window.mqtt ? 'Sayfayı https adresinden açmalısın.' : 'Sayfa tam yüklenemedi. Yenileyip tekrar dene.');
   going = true; if (room) leave(); me.name = n; const isNew = !code, ep = ++epoch; room = code || rnd(10, ABC); store.set('name', n); store.set('last', room); history.replaceState(null, '', location.pathname + '#' + room);
   S = blank(); if (isNew) { if (name) S.cfg = { ...S.cfg, name, ts: now() }; } else { merge(store.get('room:' + room, {})); const k = store.get('rooms', []).find(x => x.c === room); if (k && !S.cfg.name && !/^Oda /.test(k.n)) S.cfg.name = k.n; }
-  $('door').hidden = true; $('room').hidden = false; $('dot').classList.remove('ok'); $('net').textContent = 'Bağlanıyor'; toggleRooms(false); showVol(); drawMic(); draw(); if (!player) { player = true; startPlayer(); } scrollTo(0, 0);
+  $('door').hidden = true; $('room').hidden = false; $('dot').classList.remove('ok'); $('net').textContent = 'Bağlanıyor'; toggleRooms(false); showVol(); drawMic(); draw(); if (!player) { player = true; startPlayer(); } mediaKeys(); drawMedia(); try { bipCtx ||= new AudioContext(); } catch {} askExt('bilgi'); scrollTo(0, 0);
   const [k, t] = await keys(room); going = false; if (ep !== epoch) return; key = k; topic = t; connect(isNew); if (!clockOk) syncClock().then(() => ready && apply());
 }
 $('enter').onsubmit = e => { e.preventDefault(); enter(invited, $('rname').value.trim().slice(0, 30)); $('rname').value = ''; };
