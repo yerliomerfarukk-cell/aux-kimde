@@ -243,7 +243,7 @@ details ol{margin:8px 0;padding-left:20px}
 </div></div>
 <div id="gk" role="dialog" aria-modal="true" aria-labelledby="gkt" hidden><div class="card">
   <h2 id="gkt">Oyundan çıkmadan şarkı ekle</h2>
-  <p>Oyundayken tuşa bas, "bip"ten sonra şarkıyı söyle. İlk sonuç kendiliğinden sıraya girer. Bu sekme açık kalsın yeter. İlk sefer aşağıdaki "Şimdi dene"ye basıp mikrofona izin ver.</p>
+  <p>Oyundayken tuşa bas, "bip"ten sonra şarkıyı söyle. En uygun sonuç kendiliğinden sıraya girer. Bu sekme açık kalsın yeter. İlk sefer aşağıdaki "Şimdi dene"ye basıp mikrofona izin ver.</p>
   <section><h3>Klavyendeki medya tuşları</h3>
     <p><kbd>&#9198;&#xFE0E;</kbd> önceki, <kbd>&#9197;&#xFE0E;</kbd> sonraki, <kbd>&#9199;&#xFE0E;</kbd> durdur veya başlat. Oyundayken de çalışır, kurulum istemez.</p>
     <label>Mikrofonu açan medya tuşu<select id="mkey"><option value="">Yok</option><option value="playpause">Oynat / duraklat</option><option value="stop">Durdur (kare)</option><option value="previoustrack">Önceki şarkı</option><option value="nexttrack">Sonraki şarkı</option></select></label>
@@ -607,6 +607,13 @@ function understand(raw) {
   return q ? { q, now } : null;
 }
 
+const fold = t => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function best(l, q) {   // oyundayken liste görünmez: uzun karışıkları, coverları geriye at, söylenene en çok uyanı başa al
+  const w = fold(q).match(/[\p{L}\p{N}]+/gu) || [], odd = ['remix', 'mix', 'cover', 'karaoke', 'canli', 'live', 'slowed', 'sped', 'speed', 'nightcore', '8d', 'akustik', 'acoustic', 'enstrumantal', 'instrumental', 'reaction', 'edit', 'loop', 'saat', 'hour', 'album', 'playlist', 'potpori', 'bass', 'reverb', 'ders', 'tutorial'].filter(x => !w.includes(x));
+  const score = i => { const t = fold(i.t || ''), tw = t.match(/[\p{L}\p{N}]+/gu) || [], all = t + ' ' + fold(i.c || '');
+    return (w.length ? 6 * w.filter(x => all.includes(x)).length / w.length : 0) - (odd.some(x => tw.includes(x)) ? 2 : 0) - (i.l > 720 ? 5 : i.l && i.l < 75 ? 2 : 0); };
+  return l.map((i, n) => [score(i) - n * 0.3, i]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+}
 function swap() {   // son eklenenin yerine bir sonraki sonucu koy
   const L = lastVoice, i = L.l[L.k + 1], old = S.items[L.u]; if (!i || !old || old.d) return { done: 'Başka sonuç yok', say: 'Başka sonuç yok' };
   const u = rnd(8), on = S.play.cur === L.u; S.items[L.u] = { d: 1, ts: Math.max(now(), old.ts + 1) }; S.items[u] = { v: i.v, t: i.t, by: me.name, o: old.o, ts: now(), ...(i.l ? { l: i.l } : {}) }; commit(); titles(); recent([i]);
@@ -705,11 +712,12 @@ async function heard(t, id) {
   mode = ''; drawMic(); const x = understand(t); if (!x) return sheet('Anlayamadım', 'Sanatçıyı ve şarkıyı birlikte söylemeyi dene.', again);
   if (x.done) { if (game) { tone('ok'); if (x.say) speak(x.say); } return sheet(x.done, '', [['Kapat', closeTalk]], { bye: 1300 }); }
   sheet(x.q, 'YouTube\'da arıyorum'); const r = await find(x.q); if (id !== talkId) return;
-  if (r.nokey) { closeTalk(); $('q').value = x.q; search(x.q); $('keybox').open = true; return $('found').scrollIntoView({ block: 'center' }); }
+  if (r.nokey) { if (game) { game = false; tone('bad'); } closeTalk(); $('q').value = x.q; search(x.q); $('keybox').open = true; return $('found').scrollIntoView({ block: 'center' }); }
   if (r.error) return sheet('Arama çalışmadı', r.error, [['Kapat', closeTalk]], { bad: true });
   if (!r.l.length) return sheet('Bulamadım', '"' + x.q + '" için sonuç çıkmadı.', again);
   if (game) {
-    game = false; const i = r.l[0], q = songs().find(y => y.v === i.v && !y.x), bye = [['Kapat', closeTalk]]; tone('ok');
+    const ep = epoch; try { const d = await details(r.l.map(y => y.v)), l = r.l.filter(y => d[y.v]?.ok).map(y => ({ ...y, l: d[y.v].l })); if (l.length) r.l = l; } catch {} if (ep !== epoch || id !== talkId) return;   // süreler: uzun karışığı ele
+    game = false; r.l = best(r.l, x.q); const i = r.l[0], q = songs().find(y => y.v === i.v && !y.x), bye = [['Kapat', closeTalk]]; tone('ok');
     if (q && !x.now) { speak('Zaten sırada: ' + short(i.t)); return sheet('Zaten sırada', i.t, bye, { bye: 3000 }); }
     let u; if (q) { u = q.u; setPlay({ cur: u, on: true, pos: 0, at: now() + 500, a: 'pick' }); } else { u = addSongs([i], x.now, true); lastVoice = { u, l: r.l, k: 0, at: Date.now(), ep: epoch }; }
     const on = S.play.cur === u; speak((on ? 'Çalıyor: ' : 'Eklendi: ') + short(i.t)); return sheet(on ? 'Çalıyor' : 'Sıraya eklendi', i.t, bye, { bye: 3000 });
