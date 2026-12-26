@@ -213,7 +213,7 @@ details ol{margin:8px 0;padding-left:20px}
 // Sonuncusu standart web kapısından (443) çalışır; okul, yurt ve iş yeri ağları genelde diğerlerini engeller.
 const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://public:public@public.cloud.shiftr.io:443'];
 const API_KEY = '';      // İstersen YouTube Data API anahtarını buraya da yazabilirsin.
-const CLOUD = '';        // Ses tanıma adresi (ses-tanima/worker.js, Cloudflare)
+const CLOUD = 'https://aux-kimde-ses.yerliomerfarukk.workers.dev/';        // Ses tanıma adresi (ses-tanima/worker.js, Cloudflare)
 const MAX_SONGS = 300;
 
 /* ---------- Yardımcılar ---------- */
@@ -461,7 +461,9 @@ async function search(q, voice, quiet) {   // voice: '' yazıyla, 'add' sesle s�
 /* ---------- Sesli komut ----------
    1) Tarayıcının kendi ses tanıması dener (hızlı, şarkı adlarını iyi bilir).
    2) O çalışmazsa aynı kayıt bulutta çözülür (CLOUD). Cihaza hiçbir şey inmez. */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition, WAKE = /^(müzik|muzik|music)(?=[\s,.:!]|$)[\s,.:!]*/iu;
+// Opera, Vivaldi ve Brave'de tarayıcının ses tanıması görünür ama çalışmaz; doğrudan buluta geçilir
+const NOSR = /OPR\/|Opera|Vivaldi/.test(navigator.userAgent) || !!navigator.brave;
+const SR = NOSR ? null : window.SpeechRecognition || window.webkitSpeechRecognition, WAKE = /^(müzik|muzik|music)(?=[\s,.:!]|$)[\s,.:!]*/iu;
 const INAPP = /\b(Claude|Electron|Discord|Slack)\/|Instagram|FBAN|FBAV|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent), PHONE = matchMedia('(pointer:coarse)').matches;
 const NOMIC = 'Bu pencere mikrofona izin vermiyor. Oda linkini kopyalayıp Chrome veya Edge\'de aç, orada çalışır.';
 let mode = '', lang = store.get('lang', 'tr-TR'), heardT;   // mode: '' kapalı, 'one' tek cümle, 'hands' sürekli
