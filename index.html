@@ -483,8 +483,9 @@ function understand(raw) {
   if (is(/^(müziği |şarkıyı )?(devam|devam et|devam ettir|başlat|oynat|çal|play)$/)) { if (!S.play.on) toggle(); return { done: 'Çalıyor' }; }
   const v = s.match(/^(?:sesi|sesini|müziğin sesini|müziği)(?: biraz)? (aç|yükselt|artır|arttır|kıs|azalt|düşür)$/);
   if (v) { volume = Math.max(0, Math.min(100, volume + (/^(aç|y|ar)/.test(v[1]) ? 20 : -20))); muted = false; if (ytReady) yt.unMute(); store.set('vol', volume); showVol(); setVol(); return { done: 'Ses %' + volume }; }
-  let now = false; const q = text.replace(/^bana /iu, '').replace(/^(?:play|add) (?=.)/iu, '')
-    .replace(/(?: (?:şarkısını|parçasını|adlı şarkıyı|isimli şarkıyı))?( şimdi| hemen)?(?: sıraya| listeye)?(?: (?:çal|aç|ekle|oynat|çalsana|açsana|çalar mısın|açar mısın|ekler misin))$/iu, (m, n) => { now = !!n; return ''; }).trim();
+  let now = false, verb = false; let q = text.replace(/^(?:play|add) (?=.)/iu, '')
+    .replace(/(?: (?:şarkısını|parçasını|adlı şarkıyı|isimli şarkıyı))?( şimdi| hemen)?(?: sıraya| listeye)?(?: (?:çal|aç|ekle|oynat|çalsana|açsana|çalar mısın|açar mısın|ekler misin))$/iu, (m, n) => { now = !!n; verb = true; return ''; }).trim();
+  if (verb) q = q.replace(/^bana (?=.)/iu, '');   // "bana X çal" ama "Bana Ellerini Ver" bir şarkı
   return q ? { q, now } : null;
 }
 
