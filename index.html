@@ -794,7 +794,7 @@ function drawExt() {
   const b = $('ext'), h = el('h3', '', 'İstediğin başka bir tuş'); b.replaceChildren(h); const p = t => { const x = el('p', '', t); b.append(x); return x; };
   if (ext) {
     const s = ext.find(x => x.ad === 'sarki')?.tus, x = p(''); x.append('Eklenti kurulu. Mikrofonu açan tuş: ', el('kbd', '', s || 'henüz seçilmedi'));
-    const c = el('button', 'do', 'Tuşları değiştir'); c.type = 'button'; c.onclick = () => askExt('ayar'); b.append(c); p('Açılan sayfada tuşa ata, yanında seçenek çıkarsa "Genel" (Global) seç. "Genel" değilse oyundayken çalışmaz.');
+    const c = el('button', 'do', 'Tuşları değiştir'); c.type = 'button'; c.onclick = () => askExt('ayar'); b.append(c); p((/OPR\//.test(navigator.userAgent) ? 'Açılan sayfanın en altına in, "Aux kimde?" tuşlarını değiştir' : 'Açılan sayfada tuşu değiştir') + ', yanında seçenek çıkarsa "Genel" (Global) seç. "Genel" değilse oyundayken çalışmaz.');
   } else {
     p('Ctrl veya Alt ile istediğin tuşu seçebilmek için küçük bir eklenti gerekiyor. Bir kez kurulur, sadece bu sitede çalışır.'); const o = el('ol'), li = (...t) => { const l = el('li'); l.append(...t); o.append(l); }, a = el('a', '', 'Eklentiyi indir'); a.href = 'aux-kimde-kisayol.zip'; a.download = '';
     li(a, ' ve zip dosyasını bir klasöre çıkar.'); li('Adres çubuğuna ', el('kbd', '', /OPR\//.test(navigator.userAgent) ? 'opera://extensions' : /Edg\//.test(navigator.userAgent) ? 'edge://extensions' : 'chrome://extensions'), ' yaz, "Geliştirici modu"nu aç.'); li('"Paketlenmemiş öğe yükle"ye bas, çıkardığın klasörü seç.'); li('Buraya dön. Tuşun hazır: ', el('kbd', '', 'Ctrl+Shift+1')); b.append(o);

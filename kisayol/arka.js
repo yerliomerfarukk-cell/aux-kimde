@@ -6,7 +6,7 @@ chrome.commands.onCommand.addListener(async k => {
   if (t) chrome.tabs.sendMessage(t.id, { k }).catch(() => {});
 });
 chrome.runtime.onMessage.addListener((m, from, reply) => {
-  if (m.iste === 'ayar') chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+  if (m.iste === 'ayar') chrome.tabs.create({ url: /OPR\//.test(navigator.userAgent) ? 'opera://settings/keyboardShortcuts' : 'chrome://extensions/shortcuts' });
   if (m.iste === 'bilgi') { chrome.commands.getAll().then(l => reply(l.map(x => ({ ad: x.name, tus: x.shortcut })))); return true; }
 });
 // Kurulduğunda açık olan sekmeler yenilenmeden çalışsın
