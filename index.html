@@ -665,7 +665,7 @@ function fillSug(at = -1) {   // boş yerleri sıradaki önerilerle doldur, ekra
   while (sug.shown.length < N && next.length) { const i = next.shift(); if (free(i)) { sug.seen.add(i.v); sug.shown.splice(at++, 0, i); } }
   $('sugmore').hidden = !sug.pool.length && !$('sugwhy').textContent; $('sugl').replaceChildren(...sug.shown.map((i, k) => {
     const r = el('div', 'hit'), b = el('button', 'pick'), im = el('img'), w = el('span'), a = el('button', 'ico'), p = el('button', 'ico'); b.type = a.type = p.type = 'button'; im.alt = ''; im.loading = 'lazy'; im.src = 'https://i.ytimg.com/vi/' + i.v + '/mqdefault.jpg';
-    w.append(el('b', '', i.t), el('small', '', [i.c.replace(/ - Topic$/, ''), mmss(i.l)].filter(Boolean).join(' · '))); b.append(im, w); b.setAttribute('aria-label', 'Sıraya ekle: ' + i.t); const add = right => () => sugAdd(i, k, right); b.onclick = a.onclick = add(false); p.onclick = add(true);
+    w.append(el('b', '', i.t), el('small', '', [(i.c || '').replace(/ - Topic$/, ''), mmss(i.l)].filter(Boolean).join(' · '))); b.append(im, w); b.setAttribute('aria-label', 'Sıraya ekle: ' + i.t); const add = right => () => sugAdd(i, k, right); b.onclick = a.onclick = add(false); p.onclick = add(true);
     a.append(icon('M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z')); a.title = 'Sıraya ekle'; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; p.append(icon(ICON.play)); p.title = 'Hemen çal'; p.setAttribute('aria-label', 'Hemen çal: ' + i.t); r.append(b, a, p); return r;
   }));
 }
