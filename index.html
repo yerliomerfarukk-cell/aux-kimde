@@ -84,6 +84,7 @@ input[type=range]{min-height:32px;padding:0;border:0;background:none;accent-colo
 #heard{margin-top:8px;min-height:24px;font-weight:500;overflow-wrap:anywhere}
 #found{margin-top:10px;background:var(--panel);border-radius:14px;padding:14px;display:grid;gap:10px}
 .hits{display:grid;gap:2px}
+#grid{grid-template-rows:auto auto 1fr}#side{grid-column:2;grid-row:1/span 3}#grid>#keys{grid-column:1;margin:0}#sug{min-width:0}#sug .head{margin:0 0 4px}#sug h2{font-size:20px;font-weight:600}#sugtabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#sugtabs button{padding:0 14px;min-height:40px;background:var(--line);border-radius:12px}#sugtabs button[aria-pressed=true]{background:var(--butter);color:#2b0d18;font-weight:700}#sugl .hit{min-height:62px}#sugjump{display:none}
 .hit{display:flex;align-items:center;gap:4px;border-radius:12px}
 .hit:hover{background:var(--line)}
 .pick{flex:1;display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:6px}
@@ -153,7 +154,7 @@ details ol{margin:8px 0;padding-left:20px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:#2b0d18;font-weight:500;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100vw - 32px);z-index:9}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 8px 6px 18px}#toast button{background:#2b0d18;color:var(--ink);font-weight:700;padding:0 14px;flex:none}
-@media(max-width:860px){#keys{display:none}#people{margin-left:0;order:5;width:100%}.logo{margin-right:auto}#net{display:none}#rooms{left:16px}#grid{grid-template-columns:minmax(0,1fr);gap:20px;padding:16px 16px 72px}header{padding:10px 16px}#vol{width:130px}}
+@media(max-width:860px){#side{grid-column:auto;grid-row:auto}#grid{grid-template-rows:none!important}#sugjump{display:inline-flex}#keys{display:none}#people{margin-left:0;order:5;width:100%}.logo{margin-right:auto}#net{display:none}#rooms{left:16px}#grid{grid-template-columns:minmax(0,1fr);gap:20px;padding:16px 16px 72px}header{padding:10px 16px}#vol{width:130px}}
 @media(max-width:480px){#vol{margin-left:0;width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -209,7 +210,6 @@ details ol{margin:8px 0;padding-left:20px}
         <button class="ico" id="loop" aria-label="Liste bitince başa dön" title="Liste bitince başa dön"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
         <div id="vol"><button class="ico" id="mute" aria-label="Sadece bende sustur" title="Sadece bende sustur"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9z"/><path id="waves" d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><input type="range" id="volume" min="0" max="100" aria-label="Benim ses seviyem"></div>
       </div>
-      <p id="keys" class="soft">Kısayollar: boşluk durdurur, N geçer, V sesle arar, / yazarak arar. YouTube linkini sayfanın herhangi bir yerine yapıştırabilir ya da sürükleyebilirsin.</p>
     </section>
     <section id="side" aria-label="Sıra">
       <form id="add"><input id="q" autocomplete="off" enterkeyhint="search" aria-label="YouTube linki yapıştır veya şarkı ara" placeholder="YouTube linki yapıştır veya şarkı ara"><button class="main">Ara</button></form>
@@ -219,6 +219,7 @@ details ol{margin:8px 0;padding-left:20px}
         <button class="quiet" type="button" id="hands" aria-pressed="false" title="Sayfa sürekli dinler, sadece 'müzik' diye başlayan cümlelere uyar">Eller serbest</button>
         <button class="quiet" type="button" id="lang" title="Yabancı şarkı adları için İngilizceye geç"></button>
         <button class="quiet" type="button" id="plopenb">Listelerim</button>
+        <button class="quiet" type="button" id="sugjump">Öneriler</button>
         <button class="quiet" type="button" id="gkopen">Oyun kısayolu</button>
       </div>
       <p id="heard" class="soft" role="status"></p>
@@ -237,6 +238,13 @@ details ol{margin:8px 0;padding-left:20px}
       <ul id="list"></ul>
       <p id="empty">Şarkı linkini, bir YouTube çalma listesinin linkini ya da alt alta birkaç linki birden yapıştırabilirsin.</p>
     </section>
+    <section id="sug" aria-label="Öneriler" hidden>
+      <div class="head"><h2>Sana öneriler</h2><button class="quiet" type="button" id="sugmore">Başka öner</button></div>
+      <p class="soft" id="sugwhy" role="status"></p>
+      <div id="sugtabs" role="group" aria-label="Öneri türü"></div>
+      <div id="sugl" class="hits"></div>
+    </section>
+    <p id="keys" class="soft">Kısayollar: boşluk durdurur, N geçer, V sesle arar, / yazarak arar. YouTube linkini sayfanın herhangi bir yerine yapıştırabilir ya da sürükleyebilirsin.</p>
   </div>
 </div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="said" hidden><div class="card">
@@ -503,13 +511,13 @@ function addSongs(list, right, quiet, bulk, front) {   // [{v,t}], right: beklem
   else if (!quiet && room4 >= list.length) toast(list.length > 1 ? list.length + ' şarkı eklendi' : (ahead ? 'Listeden önce çalacak' : 'Sıraya eklendi') + (list[0].t ? ': ' + list[0].t : ''));
   return firstU;
 }
-const recent = l => { l = l.filter(i => i.t); if (l.length) store.set('recent', [...l.slice(0, 10).map(({ v, t, c, l }) => ({ v, t, c, l })), ...store.get('recent', []).filter(x => !l.some(i => i.v === x.v))].slice(0, 24)); };
+const recent = l => { feedSoon(); l = l.filter(i => i.t); if (l.length) store.set('recent', [...l.slice(0, 10).map(({ v, t, c, l }) => ({ v, t, c, l })), ...store.get('recent', []).filter(x => !l.some(i => i.v === x.v))].slice(0, 24)); };
 const apiKey = () => S.cfg.key || API_KEY;
 const secs = d => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || '') || []; return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0); };
 async function details(ids) {   // {v: {t, l, ok}} — 50 video tek istek, arama hakkından yemez
   const out = {}; for (let i = 0; i < ids.length; i += 50) {
     const r = await (await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part: 'snippet,contentDetails,status', id: ids.slice(i, i + 50).join(), key: apiKey() }))).json(); if (r.error) throw r.error;
-    for (const x of r.items || []) out[x.id] = { t: x.snippet.title.slice(0, 120), l: secs(x.contentDetails.duration), ok: x.status?.embeddable !== false };
+    for (const x of r.items || []) out[x.id] = { t: x.snippet.title.slice(0, 120), l: secs(x.contentDetails.duration), ok: x.status?.embeddable !== false, c: x.snippet.channelTitle, ch: x.snippet.channelId, cat: x.snippet.categoryId };
   } return out;
 }
 let naming = false; async function titles() {
@@ -607,6 +615,66 @@ function add1(i, right) {
   if (q) return toast('Bu şarkı zaten sırada', ['Yine de ekle', () => addSongs([i])]);
   addSongs([i]);
 }
+/* ---------- Öneriler ----------
+   Benzerler YouTube'un o şarkı için hazırladığı mix listesinden, sanatçının diğerleri kanalının popüler listesinden gelir. İkisi de günlük arama hakkından yemez. */
+let sug = { tab: '', pool: [], shown: [], seen: new Set(), art: {} }, feedT, mixes = store.get('mix', {});
+const parse = i => {   // başlıktan sanatçı ve şarkı adı
+  const p = (i.t || '').replace(/[([【][^)\]】]*[)\]】]/g, ' ').split(/\s+[-–—|:]+\s+|\s+[-–—]+|[-–—]+\s+/).map(x => short(x)).filter(Boolean), ch = (i.c || '').replace(/\s*-\s*Topic$|VEVO$/i, '').trim();
+  return p.length > 1 ? { a: p[0].replace(/\s+(?:ft|feat|x|&|ve)\s.*$/i, m => /^\s+ve\s/i.test(m) ? m : ''), s: p[1] } : { a: ch, s: p[0] || '' };
+}, flat = t => fold(t).replace(/[^\p{L}\p{N}]/gu, ''), songKey = i => { const p = parse(i); return flat(p.a).slice(0, 6) + '|' + flat(p.s.replace(/\s+(?:ft|feat)\s.*$/i, '').replace(/(?<!\p{L})(?:şarkı sözleri|sözleri|canlı|live|akustik|remix)(?!\p{L})/giu, '')); };
+const keepMix = (id, l) => { mixes[id] = { at: Date.now(), l }; const k = Object.keys(mixes).sort((a, b) => mixes[b].at - mixes[a].at); for (const x of k.slice(24)) delete mixes[x]; store.set('mix', mixes); return l; };
+const goodSong = d => d?.ok && d.l >= 75 && d.l <= 600 && (!d.cat || d.cat === '10');
+async function withInfo(ids) { const d = await details(ids); return ids.filter(v => goodSong(d[v])).map(v => ({ v, t: d[v].t, c: d[v].c, l: d[v].l })); }
+async function mixOf(v) { const h = mixes[v]; if (h && Date.now() - h.at < 3 * 864e5) return h.l; const ids = (await openList('RD' + v)).filter(x => x !== v).slice(0, 49); return ids.length ? keepMix(v, await withInfo(ids)) : h?.l || []; }
+function seeds() {   // bu kişinin son ekledikleri; hiç yoksa odadakiler
+  const mine = songs().filter(i => i.by === me.name && !i.x).sort((a, b) => (a.b || 0) - (b.b || 0) || b.ts - a.ts), out = new Map(); for (const i of [...store.get('recent', []).slice(0, 5), ...mine]) if (i.t && !out.has(i.v)) out.set(i.v, i);
+  if (!out.size) for (const i of [cur(), ...songs()]) if (i?.t && !i.x) out.set(i.v, i); return [...out.values()].slice(0, 5);
+}
+function taken() { const k = new Set(), v = new Set(); for (const i of [...songs(), ...store.get('recent', [])]) { v.add(i.v); if (i.t) k.add(songKey(i)); } return i => v.has(i.v) || k.has(songKey(i)); }
+function rank(lists) {   // birden çok şarkına benzeyen öne geçer, aynı sanatçı üst üste yığılmaz
+  const sc = new Map(); lists.forEach((l, n) => l.forEach((i, r) => { const x = sc.get(i.v) || { i, p: 0 }; x.p += (1 - n * 0.12) / (8 + r); sc.set(i.v, x); }));
+  const keys = new Set(), rest = [...sc.values()].sort((a, b) => b.p - a.p).map(x => x.i).filter(i => { const k = songKey(i); return !keys.has(k) && keys.add(k); }), out = [];
+  while (rest.length) { const last = out.slice(-7).map(i => flat(parse(i).a)); let k = rest.findIndex(i => last.filter(a => a === flat(parse(i).a)).length < 2); if (k < 0) k = 0; out.push(...rest.splice(k, 1)); } return out;
+}
+function feedSoon(ms = 1200) { sug.stale = true; clearTimeout(feedT); feedT = setTimeout(() => { if (!document.hidden) feed(); }, ms); }   // oyundayken bekler, sayfaya dönünce hazırlar
+async function feed() {
+  if (!room || !ready || !apiKey()) return; sug.stale = false; const ep = epoch, s = seeds(), my = sug.turn = (sug.turn || 0) + 1, ok = () => ep === epoch && my === sug.turn; $('sug').hidden = false;
+  if (!s.length) { $('sugwhy').textContent = 'Birkaç şarkı ekle, sana benzerlerini önereyim.'; $('sugtabs').replaceChildren(); $('sugl').replaceChildren(); $('sugmore').hidden = true; sug.none = true; return; }
+  sug.none = false; if (!sug.pool.length) $('sugwhy').textContent = 'Öneriler hazırlanıyor'; const lists = []; let bad = 0;
+  for (const i of s) { try { lists.push(await mixOf(i.v)); } catch { bad++; lists.push([]); } if (!ok()) return; if (lists.length === 1 && lists[0].length && !sug.pool.length) { sug.pool = rank(lists); fillSug(); } }
+  const pool = rank(lists); if (pool.length) sug.pool = pool; const all = lists.flat(), arts = new Map();
+  for (const i of s) { const a = parse(i).a, k = flat(a); if (k.length > 1 && a.length < 32 && !arts.has(k) && (all.filter(x => flat(parse(x).a) === k).length > 1 || flat((i.c || '').replace(/ - Topic$|VEVO$/i, '')) === k)) arts.set(k, { a, v: i.v }); }
+  sug.arts = [...arts].slice(0, 4); if (sug.tab && !arts.has(sug.tab)) sug.tab = ''; sug.near = all;
+  $('sugwhy').textContent = sug.pool.length ? '' : bad ? 'Öneriler şu an alınamadı. Biraz sonra "Başka öner"e bas.' : 'Bu şarkılara benzer bir şey bulamadım. Başka bir şarkı ekleyip dene.'; drawTabs(); fillSug();
+}
+function drawTabs() {
+  $('sugtabs').replaceChildren(...[['', { a: 'Benzer şarkılar' }], ...(sug.arts || [])].map(([k, x]) => { const b = el('button', '', x.a); b.type = 'button'; b.setAttribute('aria-pressed', sug.tab === k); b.onclick = () => { sug.tab = k; sug.shown = []; drawTabs(); k ? artist(k, x) : fillSug(); }; return b; }));
+}
+async function artist(k, x) {   // aynı sanatçının en çok dinlenenleri
+  if (sug.art[k]) return fillSug(); const ep = epoch; $('sugl').replaceChildren(); $('sugwhy').textContent = x.a + ' şarkıları hazırlanıyor'; let l = mixes['a:' + k] && Date.now() - mixes['a:' + k].at < 7 * 864e5 ? mixes['a:' + k].l : null;
+  if (!l) try {
+    const ch = (await details([x.v]))[x.v]?.ch, get = async p => { const r = await (await fetch('https://www.googleapis.com/youtube/v3/playlistItems?' + new URLSearchParams({ part: 'contentDetails', maxResults: 50, playlistId: p + ch.slice(2), key: apiKey() }))).json(); return (r.items || []).map(i => i.contentDetails.videoId); };
+    let ids = ch ? await get('UULP') : []; if (ch && !ids.length) ids = await get('UU'); const mine = i => flat(parse(i).a).includes(k) || flat((i.c || '').replace(/ - Topic$|VEVO$/i, '')) === k;
+    const seen = new Set(); l = [...(ids.length ? await withInfo(ids) : []), ...(sug.near || [])].filter(mine).filter(i => { const q = songKey(i); return !seen.has(q) && seen.add(q); }).slice(0, 60); if (l.length) keepMix('a:' + k, l);
+  } catch { l = null; }
+  if (ep !== epoch) return; if (l) sug.art[k] = l; if (sug.tab !== k) return; $('sugwhy').textContent = l?.length ? '' : l ? 'Bu sanatçının başka şarkısını bulamadım.' : 'Şu an alınamadı. Biraz sonra yeniden dene.'; fillSug();
+}
+function fillSug(at = -1) {   // boş yerleri sıradaki önerilerle doldur, ekrandakileri yerinden oynatma
+  const pool = sug.tab ? sug.art[sug.tab] || [] : sug.pool, no = taken(), N = 6; sug.shown = sug.shown.filter(i => !no(i)); if (at < 0 || sug.shown.length === N) at = sug.shown.length;
+  const free = i => !no(i) && !sug.shown.some(x => x.v === i.v || songKey(x) === songKey(i)); let next = pool.filter(i => free(i) && !sug.seen.has(i.v)); if (next.length < N - sug.shown.length) { pool.forEach(i => sug.seen.delete(i.v)); next = pool.filter(free); }
+  while (sug.shown.length < N && next.length) { const i = next.shift(); if (free(i)) { sug.seen.add(i.v); sug.shown.splice(at++, 0, i); } }
+  $('sugmore').hidden = !sug.pool.length && !$('sugwhy').textContent; $('sugl').replaceChildren(...sug.shown.map((i, k) => {
+    const r = el('div', 'hit'), b = el('button', 'pick'), im = el('img'), w = el('span'), a = el('button', 'ico'), p = el('button', 'ico'); b.type = a.type = p.type = 'button'; im.alt = ''; im.loading = 'lazy'; im.src = 'https://i.ytimg.com/vi/' + i.v + '/mqdefault.jpg';
+    w.append(el('b', '', i.t), el('small', '', [i.c.replace(/ - Topic$/, ''), mmss(i.l)].filter(Boolean).join(' · '))); b.append(im, w); b.setAttribute('aria-label', 'Sıraya ekle: ' + i.t); const add = right => () => sugAdd(i, k, right); b.onclick = a.onclick = add(false); p.onclick = add(true);
+    a.append(icon('M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z')); a.title = 'Sıraya ekle'; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; p.append(icon(ICON.play)); p.title = 'Hemen çal'; p.setAttribute('aria-label', 'Hemen çal: ' + i.t); r.append(b, a, p); return r;
+  }));
+}
+function sugAdd(i, k, right) {
+  if (right) add1(i, true); else { if (songs().length >= MAX_SONGS) return toast('Sıra dolu. Önce birkaç şarkı sil.'); const old = new Set(Object.keys(S.items)); addSongs([i], false, true); const u = Object.keys(S.items).find(u => !old.has(u)); if (u) toast('Eklendi: ' + i.t, ['Geri al', () => S.items[u] && !S.items[u].d && drop([u])]); }
+  fillSug(k); $('sugl').children[k]?.firstChild.focus({ preventScroll: true });   // yerine hemen yenisi gelir
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sug.stale) feedSoon(400); });
+$('sugmore').onclick = () => { if (!sug.pool.length) return feed(); sug.shown = []; fillSug(); }; $('sugjump').onclick = () => { if ($('sug').hidden) feed(); $('sug').scrollIntoView({ behavior: 'smooth' }); };
 function results(box, l, right) {
   shown = l; shownAt = Date.now(); marks = [];
   box.replaceChildren(...l.map(i => {
@@ -1055,7 +1123,7 @@ function draw() {
   $('count').textContent = l.length ? l.length + ' şarkı' + (sum ? ', ' + long : '') : 'Sıra'; $('keep').hidden = !l.length; marks.forEach(f => f());
   const name = roomName(); $('roomname').firstChild.textContent = name; if (room && remembered !== room + name) { remembered = room + name; remember(); } $('empty').hidden = l.length > 0; $('clear').hidden = $('copyall').hidden = !l.length;
   drawPlay(); drawPeople();
-  drawMedia();
+  drawMedia(); if (ready && sug.ep !== epoch && apiKey()) { sug = { tab: '', pool: [], shown: [], seen: new Set(), art: {}, ep: epoch }; feedSoon(1800); } else if (sug.none && l.some(i => i.t && !i.x)) { sug.none = false; feedSoon(); } else if (sug.shown.length && sug.shown.some(x => l.some(i => i.v === x.v))) fillSug();
   const s = S.play.cur + canon(l); if (s === sig || dragging) return; sig = s;
   const focus = document.activeElement?.dataset?.f;
   $('list').replaceChildren(...l.map(row));
