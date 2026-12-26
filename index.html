@@ -609,9 +609,9 @@ function understand(raw) {
 
 const fold = t => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function best(l, q) {   // oyundayken liste görünmez: uzun karışıkları, coverları geriye at, söylenene en çok uyanı başa al
-  const w = fold(q).match(/[\p{L}\p{N}]+/gu) || [], odd = ['remix', 'mix', 'cover', 'karaoke', 'canli', 'live', 'slowed', 'sped', 'speed', 'nightcore', '8d', 'akustik', 'acoustic', 'enstrumantal', 'instrumental', 'reaction', 'edit', 'loop', 'saat', 'hour', 'album', 'playlist', 'potpori', 'bass', 'reverb', 'ders', 'tutorial'].filter(x => !w.includes(x));
+  const w = fold(q).match(/[\p{L}\p{N}]+/gu) || [], odd = ['remix', 'mix', 'cover', 'karaoke', 'canli', 'live', 'slowed', 'sped', 'speed', 'nightcore', '8d', 'akustik', 'acoustic', 'enstrumantal', 'instrumental', 'reaction', 'edit', 'loop', 'saat', 'hour', 'album', 'playlist', 'potpori', 'bass', 'reverb', 'ders', 'tutorial'], asked = odd.some(x => w.includes(x));
   const score = i => { const t = fold(i.t || ''), tw = t.match(/[\p{L}\p{N}]+/gu) || [], all = t + ' ' + fold(i.c || '');
-    return (w.length ? 6 * w.filter(x => all.includes(x)).length / w.length : 0) - (odd.some(x => tw.includes(x)) ? 2 : 0) - (i.l > 720 ? 5 : i.l && i.l < 75 ? 2 : 0); };
+    return (w.length ? 6 * w.filter(x => all.includes(x)).length / w.length : 0) - (!asked && odd.some(x => tw.includes(x)) ? 2 : 0) - (i.l > 720 ? 5 : i.l && i.l < 75 ? 2 : 0); };
   return l.map((i, n) => [score(i) - n * 0.3, i]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
 }
 function swap() {   // son eklenenin yerine bir sonraki sonucu koy
