@@ -138,7 +138,7 @@ details ol{margin:8px 0;padding-left:20px}
 #gk select{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 10px;border:0;border-radius:12px;background:#fff;color:#2b0d18}
 #gk a{color:#2b0d18;font-weight:700}#gk .do{background:#2b0d18;color:var(--ink);font-weight:700;padding:0 18px;justify-self:start}#gk .do:hover{background:#451527}
 #gk label.chk{display:flex;gap:10px;align-items:center;min-height:36px;font-weight:500}#gk input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:#2b0d18;flex:none}
-#gk .got{background:var(--butter);border-radius:10px;padding:8px 12px;font-weight:700}
+#gk [hidden]{display:none}#gk summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;text-decoration:underline}#mkhow{display:grid;gap:8px}#gk .got{background:var(--butter);border-radius:10px;padding:8px 12px;font-weight:700}
 #gk kbd{font:inherit;font-weight:700;background:#2b0d18;color:var(--ink);border-radius:7px;padding:2px 9px;white-space:nowrap}
 #acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #acts button{padding:0 18px;font-weight:700;background:#2b0d18;color:var(--ink)}
@@ -244,14 +244,17 @@ details ol{margin:8px 0;padding-left:20px}
 <div id="gk" role="dialog" aria-modal="true" aria-labelledby="gkt" hidden><div class="card">
   <h2 id="gkt">Oyundan çıkmadan şarkı ekle</h2>
   <p>Oyundayken tuşa bas, "bip"ten sonra şarkıyı söyle. En uygun sonuç kendiliğinden sıraya girer. Bu sekme açık kalsın yeter. İlk sefer aşağıdaki "Şimdi dene"ye basıp mikrofona izin ver.</p>
-  <section><h3>Klavyendeki medya tuşları</h3>
-    <p><kbd>&#9198;&#xFE0E;</kbd> önceki, <kbd>&#9197;&#xFE0E;</kbd> sonraki, <kbd>&#9199;&#xFE0E;</kbd> durdur veya başlat. Oyundayken de çalışır, kurulum istemez.</p>
-    <label>Mikrofonu açan medya tuşu<select id="mkey"><option value="">Yok</option><option value="playpause">Oynat / duraklat</option><option value="stop">Durdur (kare)</option><option value="previoustrack">Önceki şarkı</option><option value="nexttrack">Sonraki şarkı</option></select></label>
-    <p id="mkgot" role="status">Çalıştığını görmek için şimdi bir medya tuşuna bas.</p></section>
-  <section id="ext"></section>
+  <section><h3>Mikrofonu açan tuş</h3>
+    <p id="mknow"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="do" type="button" id="mkset">Tuş seç</button><button type="button" id="mkdel" style="background:#fff;color:#2b0d18;padding:0 14px">Kaldır</button></div>
+    <p id="mkgot" role="status"></p>
+    <div id="mkhow" hidden></div></section>
+  <section><h3>Şarkı geçme tuşları</h3>
+    <p><kbd>&#9198;&#xFE0E;</kbd> önceki, <kbd>&#9197;&#xFE0E;</kbd> sonraki, <kbd>&#9199;&#xFE0E;</kbd> durdur veya başlat. Oyundayken de çalışır, kurulum istemez.</p></section>
   <section><h3>Oyundayken ne duyayım?</h3>
     <label class="chk"><input type="checkbox" id="bipon"> Bip sesleri</label>
     <label class="chk"><input type="checkbox" id="sayon"> Eklenen şarkının adını söyle</label></section>
+  <details><summary>Başka yol: tarayıcı eklentisi</summary><section id="ext"></section></details>
   <p>Yanlış şarkı eklendiyse tuşa basıp "yanlış" de, siler. "Başka" dersen sıradaki sonucu dener. "Geç" ve "durdur" da çalışır.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="main" type="button" id="gktry">Şimdi dene</button><button class="do" type="button" id="gkclose">Kapat</button></div>
 </div></div>
@@ -778,20 +781,64 @@ const skipTo = d => cur() && (d < 0 && expected() > 5 ? setPlay({ pos: 0, a: 'pr
 const MKEYS = { previoustrack: 'Önceki şarkı', nexttrack: 'Sonraki şarkı', playpause: 'Oynat / duraklat', stop: 'Durdur' };
 let hush1; function media(a) {
   const k = a === 'play' || a === 'pause' ? 'playpause' : a;
-  if (!$('gk').hidden) { $('mkgot').className = 'got'; $('mkgot').textContent = '"' + MKEYS[k] + '" tuşu algılandı. ' + ($('mkey').value === k ? 'Oyunda mikrofonu açacak.' : 'Çalışıyor.'); return; }
-  if (!room) return; if (store.get('mkey', '') === k) return quick();
+  if (!$('gk').hidden) return panelKey(k);
+  if (!room) return; const m = store.get('mkey', ''); if (m === k) return quick();
+  if (m === k + '2') {   // iki kez basış mikrofon, tek basış normal işi
+    if (tap && Date.now() - tap.at < 450) { clearTimeout(tap.t); tap = null; return quick(); }
+    if (tap) { clearTimeout(tap.t); tap.go(); } const go = () => { tap = null; mediaDo(k); }; tap = { at: Date.now(), go, t: setTimeout(go, 460) }; return;
+  }
+  mediaDo(k);
+}
+let tap = null; function mediaDo(k) {
   if (k === 'nexttrack') skipTo(1); else if (k === 'previoustrack') skipTo(-1); else if (k === 'stop') { if (S.play.on) toggle(); } else toggle();   // sessiz ses hep çaldığı için tarayıcı hep 'pause' yollar
+}
+function revive() {   // sessiz ses durursa tuşlar bir daha gelmez: hemen geri başlat, oda çalıyorsa YouTube'u da
+  const go = () => { hush1?.play().then(() => { shownMeta = ''; drawMedia(); }).catch(() => {}); if (room && S.play.on && ytReady) try { yt.playVideo(); } catch {} }; setTimeout(go, 60);
 }
 function mediaKeys() {
   if (PHONE || hush1 || !navigator.mediaSession) return; const n = 8000 * 12, v = new DataView(new ArrayBuffer(44 + n)), str = (at, t) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));   // 12 sn sessizlik
   str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
   hush1 = new Audio(URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' }))); hush1.loop = true; hush1.play().catch(() => { hush1 = null; });
+  hush1?.addEventListener('pause', revive);   // "durdur" tuşunda tarayıcı sayfadaki bütün sesleri kapatır
   for (const a of ['play', 'pause', 'stop', 'previoustrack', 'nexttrack']) try { navigator.mediaSession.setActionHandler(a, () => media(a)); } catch {}
 }
 let shownMeta = ''; function drawMedia() {
   if (!hush1) return; const i = cur(), id = room + (i ? i.v + i.t : ''); navigator.mediaSession.playbackState = i && S.play.on ? 'playing' : 'paused'; if (id === shownMeta) return; shownMeta = id;
   try { navigator.mediaSession.metadata = new MediaMetadata({ title: i ? i.t || 'Aux kimde?' : 'Sıra boş', artist: i ? 'Aux ' + at(i.by) : 'Aux kimde?', artwork: i ? [{ src: 'https://i.ytimg.com/vi/' + i.v + '/mqdefault.jpg', sizes: '320x180', type: 'image/jpeg' }] : [] }); } catch {}
 }
+/* Mikrofon tuşu seçimi: medya tuşu doğrudan atanır; sıradan tuş oyundayken siteye ulaşmadığı için bilgisayarda "medya durdur"a çevrilir */
+let picking = false, pick2 = null;
+const keyName = e => { const n = { Space: 'Boşluk', Backquote: '"', CapsLock: 'Caps Lock', ScrollLock: 'Scroll Lock', Pause: 'Pause', Insert: 'Insert' }[e.code] || (/^Key|^Digit/.test(e.code) ? e.key.toLocaleUpperCase('tr') : /^Numpad\d/.test(e.code) ? 'Num ' + e.code.slice(6) : e.key.length === 1 ? e.key.toLocaleUpperCase('tr') : e.key); return [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', n].filter(Boolean).join('+'); };
+const got = (t, on = true) => { $('mkgot').className = on && t ? 'got' : ''; $('mkgot').textContent = t; };
+function drawKey() {
+  const m = store.get('mkey', ''), t = store.get('mtus', ''), two = m.endsWith('2'), n = MKEYS[two ? m.slice(0, -1) : m], b = $('mknow'); b.replaceChildren();
+  if (t) b.append('Seçtiğin tuş: ', el('kbd', '', t)); else if (n) b.append('Seçtiğin tuş: ', el('kbd', '', n), two ? ' (hızlıca iki kez)' : ''); else b.append('Henüz seçmedin. İstediğin tuşu seçebilirsin.');
+  $('mkset').textContent = picking ? 'Vazgeç' : m ? 'Tuşu değiştir' : 'Tuş seç'; $('mkdel').hidden = !m || picking; $('mkhow').hidden = !t || picking || store.get('mtusok', '') === t;
+  if (t) {
+    const o = el('ol'), li = (...x) => { const l = el('li'); l.append(...x); o.append(l); }, a = el('a', '', 'PowerToys'); a.href = 'https://learn.microsoft.com/windows/powertoys/install'; a.target = '_blank'; a.rel = 'noopener';
+    li('Klavyenin ya da farenin kendi programı varsa (G HUB, Synapse, iCUE, Armoury Crate gibi) onu aç. Yoksa Microsoft\'un ücretsiz ', a, ' programını kur, "Keyboard Manager" bölümünde "Remap a key"e gir.'); li(el('kbd', '', t), ' tuşunu ', el('kbd', '', 'Stop Media'), ' (medyayı durdur) yap ve kaydet.'); li('Buraya dönüp ', el('kbd', '', t), ' tuşuna bas. Burada "hazır" yazacak.');
+    $('mkhow').replaceChildren(el('p', '', 'Tarayıcılar oyundayken siteye yalnızca medya tuşlarını iletir. Bu yüzden tuşunu bir kez bilgisayarında medya tuşuna çevirmen gerekiyor:'), o, el('p', '', 'Bu tuş her yerde medya tuşu olur, o yüzden yazarken kullanmadığın bir tuş seç.'), el('p', '', 'Bir şey ayarlamak istemezsen "Tuşu değiştir"e basıp klavyendeki oynat/duraklat tuşuna hızlıca iki kez bas. Tek basış şarkıyı durdurur, iki basış mikrofonu açar.'));
+  }
+}
+function assign(m, t = '') { picking = false; clearTimeout(pick2?.t); pick2 = null; store.set('mkey', m); store.set('mtus', t); store.set('mtusok', ''); drawKey(); }
+function panelKey(k) {   // pencere açıkken gelen medya tuşu
+  if (picking) {
+    if (pick2?.k === k && Date.now() - pick2.at < 600) { assign(k + '2'); return got('Hazır. "' + MKEYS[k] + '" tuşuna hızlıca iki kez basınca mikrofon açılacak, tek basış eski işini yapacak.'); }
+    clearTimeout(pick2?.t); pick2 = { k, at: Date.now(), t: setTimeout(() => { assign(k); got('Hazır. "' + MKEYS[k] + '" tuşu oyunda mikrofonu açacak.'); }, 620) }; return;
+  }
+  const m = store.get('mkey', ''), t = store.get('mtus', '');
+  if (t && k === m) { store.set('mtusok', t); drawKey(); return got(t + ' hazır. Oyunda mikrofonu açacak.'); }
+  got('"' + MKEYS[k] + '" tuşu algılandı. ' + (m === k ? 'Oyunda mikrofonu açacak.' : m === k + '2' ? 'Hızlıca iki kez basınca mikrofonu açacak.' : 'Çalışıyor.'));
+}
+addEventListener('keydown', e => {   // sıradan tuşlar yalnızca sayfa öndeyken gelir
+  if (/^(Media|Audio|Launch)/.test(e.key) || ['Control', 'Shift', 'Alt', 'AltGraph', 'Meta', 'Unidentified', 'Dead'].includes(e.key) || e.repeat) return; const t = store.get('mtus', '');
+  if (picking) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key === 'Escape') { picking = false; got(''); return drawKey(); } assign('stop', keyName(e)); return got('Seçildi. Oyunda çalışması için aşağıdaki ayarı bir kez yap.'); }
+  if (!t || keyName(e) !== t) return;
+  if (!$('gk').hidden) { e.preventDefault(); return got('Tuş geldi ama henüz medya tuşu değil. Aşağıdaki ayarı kaydettiğinden emin ol.', false), store.set('mtusok', ''), drawKey(); }
+  if (room && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); e.stopImmediatePropagation(); quick(); }
+}, true);
+$('mkset').onclick = () => { picking = !picking; $('mkset').blur(); drawKey(); got(picking ? 'Şimdi istediğin tuşa bas. Medya tuşuna hızlıca iki kez basarsan "iki kez basış" olarak atanır.' : ''); };
+$('mkdel').onclick = () => { assign(''); got('Kaldırıldı. Medya tuşları şarkıları yönetiyor.', false); };
 let ext = null;   // eklenti kuruluysa: [{ad, tus}]
 addEventListener('message', e => {
   if (e.source !== window || e.origin !== location.origin || !e.data?.aux) return; const k = e.data.aux;
@@ -799,19 +846,18 @@ addEventListener('message', e => {
 });
 const askExt = t => postMessage({ auxIste: t }, location.origin);
 function drawExt() {
-  const b = $('ext'), h = el('h3', '', 'İstediğin başka bir tuş'); b.replaceChildren(h); const p = t => { const x = el('p', '', t); b.append(x); return x; };
+  const b = $('ext'), h = el('h3', '', 'Eklentiyle Ctrl veya Alt\'lı tuş'); b.replaceChildren(h); const p = t => { const x = el('p', '', t); b.append(x); return x; };
   if (ext) {
     const s = ext.find(x => x.ad === 'sarki')?.tus, x = p(''); x.append('Eklenti kurulu. Mikrofonu açan tuş: ', el('kbd', '', s || 'henüz seçilmedi'));
     const c = el('button', 'do', 'Tuşları değiştir'); c.type = 'button'; c.onclick = () => askExt('ayar'); b.append(c); p((/OPR\//.test(navigator.userAgent) ? 'Açılan sayfanın en altına in, "Aux kimde?" tuşlarını değiştir' : 'Açılan sayfada tuşu değiştir') + ', yanında seçenek çıkarsa "Genel" (Global) seç. "Genel" değilse oyundayken çalışmaz.');
   } else {
-    p('Ctrl veya Alt ile istediğin tuşu seçebilmek için küçük bir eklenti gerekiyor. Bir kez kurulur, sadece bu sitede çalışır.'); const o = el('ol'), li = (...t) => { const l = el('li'); l.append(...t); o.append(l); }, a = el('a', '', 'Eklentiyi indir'); a.href = 'aux-kimde-kisayol.zip'; a.download = '';
+    p('Tuş çevirmek istemezsen küçük bir eklenti de var. Bir kez kurulur, sadece bu sitede çalışır.'); const o = el('ol'), li = (...t) => { const l = el('li'); l.append(...t); o.append(l); }, a = el('a', '', 'Eklentiyi indir'); a.href = 'aux-kimde-kisayol.zip'; a.download = '';
     li(a, ' ve zip dosyasını bir klasöre çıkar.'); li('Adres çubuğuna ', el('kbd', '', /OPR\//.test(navigator.userAgent) ? 'opera://extensions' : /Edg\//.test(navigator.userAgent) ? 'edge://extensions' : 'chrome://extensions'), ' yaz, "Geliştirici modu"nu aç.'); li('"Paketlenmemiş öğe yükle"ye bas, çıkardığın klasörü seç.'); li('Buraya dön. Tuşun hazır: ', el('kbd', '', 'Ctrl+Shift+1')); b.append(o);
   }
 }
-$('gkopen').onclick = () => { closeTalk(); $('gk').hidden = false; $('mkey').value = store.get('mkey', ''); $('bipon').checked = store.get('bip', true); $('sayon').checked = store.get('soyle', true); $('mkgot').className = ''; $('mkgot').textContent = 'Çalıştığını görmek için şimdi bir medya tuşuna bas.'; drawExt(); askExt('bilgi'); mediaKeys(); $('gktry').focus({ preventScroll: true }); };
-const closeGk = () => { $('gk').hidden = true; }; $('gkclose').onclick = closeGk; $('gk').onclick = e => { if (e.target === $('gk')) closeGk(); };
+$('gkopen').onclick = () => { closeTalk(); $('gk').hidden = false; picking = false; drawKey(); got(''); $('bipon').checked = store.get('bip', true); $('sayon').checked = store.get('soyle', true); drawExt(); askExt('bilgi'); mediaKeys(); $('gktry').focus({ preventScroll: true }); };
+const closeGk = () => { picking = false; clearTimeout(pick2?.t); pick2 = null; $('gk').hidden = true; }; $('gkclose').onclick = closeGk; $('gk').onclick = e => { if (e.target === $('gk')) closeGk(); };
 $('gktry').onclick = () => { closeGk(); quick(); };
-$('mkey').onchange = e => { store.set('mkey', e.target.value); $('mkgot').className = 'got'; $('mkgot').textContent = e.target.value ? '"' + MKEYS[e.target.value] + '" artık mikrofonu açıyor. Denemek için tuşa bas.' : 'Medya tuşları şarkıları yönetiyor.'; };
 $('bipon').onchange = e => { store.set('bip', e.target.checked); tone('ok'); }; $('sayon').onchange = e => { store.set('soyle', e.target.checked); if (e.target.checked) { speak('Eklendi'); if (!speaking) toast('Bilgisayarında Türkçe okuma sesi yok, sadece bip duyacaksın.'); } };
 addEventListener('focus', () => { if (!$('gk').hidden) askExt('bilgi'); });
 if (PHONE) $('gkopen').hidden = true;
