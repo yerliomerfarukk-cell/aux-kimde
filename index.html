@@ -188,8 +188,9 @@ details ol{margin:8px 0;padding-left:20px}
 {
 /* ---------- Ayarlar ---------- */
 // Odadaki mesajları taşıyan ücretsiz, herkese açık aktarma sunucuları.
-// Mesajlar oda koduyla şifrelenir; sunucu içeriği göremez. İkisi aynı anda kullanılır, biri düşerse diğeri yeter.
-const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+// Mesajlar oda koduyla şifrelenir; sunucu içeriği göremez. Hepsi aynı anda kullanılır, biri yeter.
+// Sonuncusu standart web kapısından (443) çalışır; okul, yurt ve iş yeri ağları genelde diğerlerini engeller.
+const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://public:public@public.cloud.shiftr.io:443'];
 const API_KEY = '';      // İstersen YouTube Data API anahtarını buraya da yazabilirsin.
 const MAX_SONGS = 300;
 
@@ -290,7 +291,8 @@ const hello = () => { send({ k: 'hi', id: me.id, name: me.name, first }); };
 function connect(isNew) {
   const net = () => { const n = nets.filter(c => c.connected).length; $('dot').classList.toggle('ok', n > 0); $('net').textContent = n ? 'Bağlı' : 'Bağlanıyor'; };
   nets = RELAYS.map(url => {
-    const c = mqtt.connect(url, { reconnectPeriod: 4000, connectTimeout: 12000, keepalive: 50, clean: true, clientId: 'aux' + rnd(14) });
+    const u = new URL(url), login = u.username ? { username: u.username, password: u.password } : {}; u.username = u.password = '';
+    const c = mqtt.connect(u.href, { ...login, reconnectPeriod: 4000, connectTimeout: 12000, keepalive: 50, clean: true, clientId: 'aux' + rnd(14) });
     c.on('connect', () => { net(); c.subscribe([topic + '/s', topic + '/p'], { qos: 1 }, () => {
       hello(); setTimeout(() => { first = false; }, 1500);
       setTimeout(() => { if (!ready) begin(); later(50); }, isNew ? 100 : 2500);   // cevap yoksa oda boş demektir
