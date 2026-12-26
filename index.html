@@ -677,9 +677,11 @@ function understand(raw) {
   const nth = s.match(/^(?:(ilk|birinci|bir|1)|(ikinci|iki|2)|(üçüncü|üç|3)|(dördüncü|dört|4)|(beşinci|beş|5))(?:si|sı|sini|sını|yi|yı|ü|i)?(?: şarkı| şarkıyı)?(?: ekle| çal| olsun)?$/);
   if (nth && shown.length && Date.now() - shownAt < 9e4) { const i = shown[nth.slice(1).findIndex(Boolean)]; if (i) { add1(i, / çal$/.test(s)); return { done: 'Eklendi: ' + i.t }; } }
   const c = s.replace(/\b(?:hadi|haydi|lütfen|tamam|abi|kanka|ya|şimdi|hemen)(?=\s|$)/g, ' ').replace(/(^|\s)(?:lütfen|şimdi)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim(), GO = '(?:geç|geçelim|geçsene|geçer misin|geçebilir misin|geçin|geçiver|geçir|atla|atlayalım|atlasana|çal|aç|gelsin|pas)', WHAT = '(?:şarkı|şarkıya|şarkıyı|parça|parçaya|parçayı|müzik|müziğe|müziği)';
-  if (new RegExp('^(?:(?:bu|bunu|şunu|bu ' + WHAT + '|' + WHAT + ') )?(?:geç|geçelim|geçsene|geçer misin|geçebilir misin|geçin|geçiver|geçir|atla|atlayalım|atlasana|pas|pas geç|skip|next)(?: ' + WHAT + ')?$').test(c)
-    || new RegExp('^(?:bir )?(?:sonraki|sonrakine|sonrakini|sıradaki|sıradakine|sıradakini|diğer|diğerine|öbür|öbürüne|next)(?: ' + WHAT + '| song)?(?: ' + GO + ')?$').test(c) || /^(?:başka (?:bir )?şarkı(?:ya)?(?: (?:geç|geçelim|aç|çal))?|(?:bu )?şarkıyı değiştir)$/.test(c)) { if (cur()) step(1, 'next'); return { done: 'Sonraki şarkı' }; }
-  if (new RegExp('^(?:bir )?(?:önceki|öncekine|öncekini|previous)(?: ' + WHAT + ')?(?: (?:dön|dönelim|geri dön|' + GO.slice(3) + ')?$').test(c) || /^(?:geri al|geri dön|geri git|geri)$/.test(c)) { if (cur()) step(-1, 'prev'); return { done: 'Önceki şarkı' }; }
+  const tight = c.replace(/ /g, ''), cmd = p => new RegExp('^(?:' + p.replace(/ /g, '') + ')$').test(tight);   // servis bazen "sonra ki şarkı ya geç" yazıyor: boşluklara bakma
+  if (cmd('(?:bu|bunu|şunu|bu ' + WHAT + '|' + WHAT + ')?(?:geç|geçelim|geçsene|geçer misin|geçebilir misin|geçin|geçiver|geçir|atla|atlayalım|atlasana|pas|pas geç|skip|next)' + WHAT + '?')
+    || cmd('(?:bir)?(?:sonraki|sonrakine|sonrakini|sondaki|sondakine|sıradaki|sıradakine|sıradakini|diğer|diğerine|öbür|öbürüne|next)(?:' + WHAT + '|song)?' + GO + '?')
+    || cmd('başka(?:bir)?şarkı(?:ya)?(?:geç|geçelim|aç|çal)?|(?:bu)?şarkıyı değiştir')) { if (cur()) step(1, 'next'); return { done: 'Sonraki şarkı' }; }
+  if (cmd('(?:bir)?(?:önceki|öncekine|öncekini|previous)' + WHAT + '?(?:dön|dönelim|geri dön|' + GO + ')?|geri al|geri dön|geri git|geri')) { if (cur()) step(-1, 'prev'); return { done: 'Önceki şarkı' }; }
   if (is(/^(müziği |şarkıyı )?(dur|durdur|duraklat|stop|pause)$/)) { if (cur() && S.play.on) toggle(); return { done: 'Durdu' }; }
   if (is(/^(müziği |şarkıyı )?(devam|devam et|devam ettir|başlat|oynat|çal|play)$/)) { if (!S.play.on) toggle(); return { done: 'Çalıyor' }; }
   const v = s.match(/^(?:sesi|sesini|müziğin sesini|müziği)(?: biraz)? (aç|yükselt|artır|arttır|kıs|azalt|düşür)$/);
