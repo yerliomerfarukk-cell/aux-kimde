@@ -136,7 +136,7 @@ details ol{margin:8px 0;padding-left:20px}
 :is(#gk,#pl) .card{scrollbar-width:thin;scrollbar-color:#2b0d18 transparent;text-align:left;gap:16px;width:min(600px,100%)}
 :is(#gk,#pl) h2{font-size:24px}:is(#gk,#pl) h3{margin:0 0 4px;font-size:17px;font-weight:700}:is(#gk,#pl) p,:is(#gk,#pl) ol{margin:0}:is(#gk,#pl) ol{padding-left:20px;display:grid;gap:4px;margin-top:8px}
 :is(#gk,#pl) section{background:#ffc4d6;border-radius:16px;padding:14px;display:grid;gap:8px}
-#plform{display:flex;gap:8px}#plform input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:0;border-radius:12px;background:#fff;color:#2b0d18}#plform input::placeholder{color:#7a4a5a}
+#plform,#arform{display:flex;gap:8px}#archips button{background:#fff;color:#2b0d18;padding:0 16px}:is(#plform,#arform) input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:0;border-radius:12px;background:#fff;color:#2b0d18}#plform input::placeholder,#arform input::placeholder{color:#7a4a5a}
 #plmine{display:grid;gap:6px}.plrow{display:flex;gap:4px;align-items:center}.plrow .open{flex:1;min-width:0;text-align:left;background:#fff;color:#2b0d18;border-radius:12px;padding:8px 14px;min-height:52px;display:grid}.plrow .open:hover{background:#ffeaf1}.plrow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plrow small,.plsong small{color:#6b3a4b;font-size:14px}.plrow .ico{color:#2b0d18}
 #plsongs{display:grid;gap:2px;max-height:min(38vh,340px);overflow:auto;scrollbar-width:thin;scrollbar-color:#2b0d18 transparent}.plsong{display:flex;gap:10px;align-items:center;min-height:44px;padding:4px 6px;border-radius:10px;cursor:pointer}.plsong:hover{background:#ffb3ca}.plsong span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(#gk,#pl) select{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 10px;border:0;border-radius:12px;background:#fff;color:#2b0d18}
@@ -220,6 +220,7 @@ details ol{margin:8px 0;padding-left:20px}
         <button class="quiet" type="button" id="hands" aria-pressed="false" title="Sayfa sürekli dinler, sadece 'müzik' diye başlayan cümlelere uyar">Eller serbest</button>
         <button class="quiet" type="button" id="lang" title="Yabancı şarkı adları için İngilizceye geç"></button>
         <button class="quiet" type="button" id="plopenb">Listelerim</button>
+        <button class="quiet" type="button" id="artb" title="Tek bir sanatçının 30-40 şarkısını arka arkaya çal">Sanatçı çal</button>
         <button class="quiet" type="button" id="sugjump">Öneriler</button>
         <button class="quiet" type="button" id="gkopen">Oyun kısayolu</button>
       </div>
@@ -227,6 +228,7 @@ details ol{margin:8px 0;padding-left:20px}
       <div id="found" hidden>
         <p id="why" hidden></p>
         <div id="saved"></div>
+        <button class="main" type="button" id="only" hidden></button>
         <div id="hits" class="hits"></div>
         <p id="nokey" hidden><a id="ytlink" target="_blank" rel="noopener"></a><br><span class="soft">Açılan sekmeden şarkının linkini kopyala, yukarıya yapıştır.</span></p>
         <details id="keybox" hidden><summary>Aramayı doğrudan burada yapmak istiyorum</summary>
@@ -269,7 +271,7 @@ details ol{margin:8px 0;padding-left:20px}
     <label class="chk"><input type="checkbox" id="bipon"> Bip sesleri</label>
     <label class="chk"><input type="checkbox" id="sayon"> Eklenen şarkının adını söyle</label></section>
   <details><summary>Başka yol: tarayıcı eklentisi</summary><section id="ext"></section></details>
-  <p>Yanlış şarkı eklendiyse tuşa basıp "yanlış" de, siler. "Başka" dersen sıradaki sonucu dener. "Sonraki şarkıya geç" ve "durdur" da çalışır. "Buna benzer 5 şarkı ekle", "aynı sanatçıdan 3 şarkı ekle" ve "sonsuz aç" da diyebilirsin. Oyundan eklediğin şarkı bir sonraki şarkı olarak çalar.</p>
+  <p>Yanlış şarkı eklendiyse tuşa basıp "yanlış" de, siler. "Başka" dersen sıradaki sonucu dener. "Sonraki şarkıya geç" ve "durdur" da çalışır. "Buna benzer 5 şarkı ekle", "sadece Ahmet Kaya çal", "Ahmet Kaya'dan 30 şarkı ekle" ve "sonsuz aç" da diyebilirsin. Oyundan eklediğin şarkı bir sonraki şarkı olarak çalar.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="main" type="button" id="gktry">Şimdi dene</button><button class="do" type="button" id="gkclose">Kapat</button></div>
 </div></div>
 <div id="pl" role="dialog" aria-modal="true" aria-labelledby="plt" hidden><div class="card">
@@ -284,9 +286,16 @@ details ol{margin:8px 0;padding-left:20px}
       <ol><li><a href="https://www.tunemymusic.com/transfer" target="_blank" rel="noopener">TuneMyMusic</a>'i aç, kaynak olarak Spotify'ı (veya kullandığın uygulamayı), hedef olarak YouTube Music'i seç.</li><li>Listeni seçip aktarımı başlat. 500 şarkıya kadar ücretsiz.</li><li>YouTube Music'te yeni listenin gizliliğini "Liste dışı" yap, linkini kopyalayıp yukarıya yapıştır.</li></ol>
       <p>TuneMyMusic ayrı bir site, iki hesabına da izin ister. İşin bitince izni hesap ayarlarından kaldırabilirsin.</p></section></details>
   </div>
+  <div id="arhome" style="display:grid;gap:16px" hidden>
+    <p>Bir sanatçı yaz, en bilinen şarkılarını arka arkaya çalalım.</p>
+    <form id="arform"><input id="arq" autocomplete="off" aria-label="Sanatçı adı" placeholder="Mesela Ahmet Kaya"><button class="do">Getir</button></form>
+    <p id="armsg" role="status" hidden></p>
+    <div id="archips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    <p>Sesle de olur: "Sadece Ahmet Kaya çal" ya da "Ahmet Kaya'dan 30 şarkı ekle".</p>
+  </div>
   <div id="plview" style="display:grid;gap:12px" hidden>
     <p id="plinfo"></p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="main" type="button" id="pladd"></button><button class="do" type="button" id="plmix">Karıştırıp ekle</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="main" type="button" id="pladd"></button><button class="do" type="button" id="plmix">Karıştırıp ekle</button><button class="do" type="button" id="pllater" hidden>Çalan bitince başlasın</button></div>
     <label class="chk" style="padding-left:6px"><input type="checkbox" id="plall" checked> Hepsini seç</label>
     <div id="plsongs"></div>
     <p id="plnote">Arkadaşlarının tek tek eklediği şarkılar bu listeden önce çalar.</p>
@@ -488,7 +497,7 @@ function putNext() {   // oyundan istenen şarkı: çalanın hemen arkasına, bi
 }
 function step(dir, a) {
   const all = songs(), ok = all.filter(i => !i.x || i.u === S.play.cur), k = ok.findIndex(i => i.u === S.play.cur), rest = ok.filter(i => i.u !== S.play.cur && !i.x);
-  let u; const nx = dir > 0 && rest.filter(i => i.nx).sort((a, b) => b.nx - a.nx)[0];
+  let u, nx = dir > 0 && rest.filter(i => i.nx).sort((a, b) => b.nx - a.nx)[0]; if (nx?.b && !S.cfg.shuf) nx = null; else if (nx?.b) nx = rest.filter(i => !i.b && !i.nx && !bin.includes(i.u) && i.ts > nx.nx).sort((a, b) => a.ts - b.ts)[0] || nx;
   if (nx) u = nx.u; else if (dir > 0 && S.cfg.shuf && rest.length && !(S.cfg.auto && rest.every(i => bin.includes(i.u)))) {
     bin = [...bin.filter(u => u !== S.play.cur), S.play.cur].slice(-Math.max(1, S.cfg.auto ? MAX_SONGS : Math.floor(ok.length / 2)));
     let pool = rest.filter(i => !bin.includes(i.u)); if (pool.some(i => !i.r)) pool = pool.filter(i => !i.r); const one = pool.some(i => i.b) ? pool.filter(i => !i.b) : [], from = one.length ? one : pool.length ? pool : rest; u = from[Math.floor(Math.random() * from.length)].u;
@@ -558,8 +567,9 @@ function addList(l, req) {   // hazır listeyi sıraya ekle, zaten olanları atl
 const saveList = x => store.set('lists', [x, ...store.get('lists', []).filter(y => x.id ? y.id !== x.id : y.id || y.n !== x.n)].slice(0, 30));
 let plNow = null, plTurn = 0;
 const plSay = t => { $('plmsg').textContent = t; $('plmsg').hidden = !t; };
-function drawPl() {
-  const lists = store.get('lists', []); $('plview').hidden = !plNow; $('plhome').hidden = !!plNow; $('plhome').style.display = plNow ? 'none' : 'grid'; $('plview').style.display = plNow ? 'grid' : 'none'; $('plback').hidden = !plNow; $('plt').textContent = plNow ? plNow.n : 'Listelerim';
+let plArt = false; function drawPl() {
+  $('arhome').hidden = !plArt || !!plNow; $('arhome').style.display = plArt && !plNow ? 'grid' : 'none';
+  const lists = store.get('lists', []); $('plview').hidden = !plNow; $('plhome').hidden = plArt || !!plNow; $('plhome').style.display = plArt || plNow ? 'none' : 'grid'; $('plback').textContent = plArt ? 'Başka sanatçı' : 'Listelerime dön'; $('pllater').hidden = !plArt; $('plmix').textContent = plArt ? 'Karıştırıp çal' : 'Karıştırıp ekle'; $('plview').style.display = plNow ? 'grid' : 'none'; $('plback').hidden = !plNow; $('plt').textContent = plNow ? plNow.n : plArt ? 'Sanatçı çal' : 'Listelerim';
   $('plmine').replaceChildren(...lists.map(x => {
     const w = el('div', 'plrow'), a = el('button', 'open'), d = el('button', 'ico'); a.type = d.type = 'button'; a.append(el('b', '', x.n), el('small', '', x.s.length + ' şarkı')); a.onclick = () => showPl(x);
     d.append(icon(ICON.del)); d.title = 'Listelerimden kaldır'; d.setAttribute('aria-label', 'Listelerimden kaldır: ' + x.n); d.onclick = () => { store.set('lists', store.get('lists', []).filter(y => !(y.n === x.n && y.id === x.id))); drawPl(); toast('Liste kaldırıldı', ['Geri al', () => { store.set('lists', [x, ...store.get('lists', [])]); drawPl(); }]); };
@@ -567,22 +577,27 @@ function drawPl() {
   }));
 }
 const picked = () => plNow.s.filter((_, k) => $('plsongs').children[k]?.querySelector('input').checked);
-function countPl() { const n = picked().length; $('pladd').textContent = n === plNow.s.length ? 'Hepsini ekle (' + n + ')' : n + ' şarkıyı ekle'; $('pladd').disabled = $('plmix').disabled = !n; $('plall').checked = n === plNow.s.length; $('plall').indeterminate = n > 0 && n < plNow.s.length; }
+function countPl() { const n = picked().length; $('pladd').textContent = plArt ? 'Hemen çal (' + n + ')' : n === plNow.s.length ? 'Hepsini ekle (' + n + ')' : n + ' şarkıyı ekle'; $('pladd').disabled = $('plmix').disabled = $('pllater').disabled = !n; $('plall').checked = n === plNow.s.length; $('plall').indeterminate = n > 0 && n < plNow.s.length; }
 function showPl(x, fresh) {
-  plNow = x; const turn = ++plTurn; drawPl(); const sum = x.s.reduce((a, i) => a + (i.l || 0), 0), h = Math.floor(sum / 3600), m = Math.round(sum % 3600 / 60);
+  plArt = !!x.art; plNow = x; const turn = ++plTurn; drawPl(); const sum = x.s.reduce((a, i) => a + (i.l || 0), 0), h = Math.floor(sum / 3600), m = Math.round(sum % 3600 / 60);
   $('plinfo').textContent = [x.s.length + ' şarkı', sum && (h ? h + ' sa ' : '') + m + ' dk', x.lost && x.lost + ' şarkı burada çalınamadığı için çıkarıldı', x.more && 'ilk ' + MAX_LIST + ' şarkı gösteriliyor'].filter(Boolean).join(', ') + '.' + (x.why ? ' ' + x.why : ''); $('plnote').hidden = !!x.req;
   $('plsongs').replaceChildren(...x.s.map(i => { const w = el('label', 'plsong'), c = el('input'); c.type = 'checkbox'; c.checked = !i.off; c.onchange = countPl; w.append(c, el('span', '', i.t || 'YouTube şarkısı'), el('small', '', i.l ? mmss(i.l) : '')); return w; })); countPl(); $('plsongs').scrollTop = 0; $('pladd').focus({ preventScroll: true });
   if (x.id && !fresh) ytList(x.id).then(y => { if (!y.s.length) return; const z = { ...x, ...y, n: x.n }; if (!store.get('lists', []).some(q => q.id === x.id)) return; store.set('lists', store.get('lists', []).map(q => q.id === x.id ? z : q)); if (turn === plTurn && plNow === x && picked().length === x.s.length && z.s.map(i => i.v).join() !== x.s.map(i => i.v).join()) showPl(z, true); }).catch(() => {});   // listeye sonradan eklediklerini de al
 }
+function openArt() { closeTalk(); plTurn++; plArt = true; plNow = null; $('pl').hidden = false; drawPl(); $('armsg').hidden = true; $('arq').value = ''; $('archips').replaceChildren(...[...new Map([...store.get('arts', []), ...(sug.arts || []).map(([, x]) => x.a)].map(a => [flat(a), a])).values()].slice(0, 8).map(a => { const b = el('button', '', a); b.type = 'button'; b.onclick = () => openArtist(a); return b; })); if (!PHONE) $('arq').focus({ preventScroll: true }); }
+async function openArtist(q) {   // sanatçının şarkılarını seçme penceresinde göster
+  if ($('pl').hidden || !plArt) openArt(); const turn = ++plTurn, say = t => { $('armsg').textContent = t; $('armsg').hidden = !t; }; $('arq').value = q; say('Şarkılar toplanıyor'); const p = await artistPack(q).catch(() => ({ error: 'YouTube\'a ulaşılamadı. Biraz sonra yeniden dene.' })); if (turn !== plTurn) return;
+  if (p.none) return say('"' + q + '" adında bir sanatçı bulamadım. Adını tam yazmayı dene.'); if (!p.l) return say(p.nokey ? 'Bunun için önce arama anahtarı gerekiyor.' : p.error); say(''); showPl({ n: p.a, s: freshFirst(p.l).slice(0, 40), art: true, req: true }, true);
+}
 async function openPl(link) {   // linkteki listeyi aç ve sakla
-  closeTalk(); const id = /^[\w-]+$/.test(link) ? link : listId(link), turn = ++plTurn; $('pl').hidden = false; plNow = null; drawPl(); $('plq').value = link;
+  plArt = false;   closeTalk(); const id = /^[\w-]+$/.test(link) ? link : listId(link), turn = ++plTurn; $('pl').hidden = false; plNow = null; drawPl(); $('plq').value = link;
   if (!id) return plSay(vid(link) ? 'Bu tek bir şarkının linki. Listenin kendi sayfasındaki linki yapıştır.' : 'Bu linkte bir YouTube listesi bulamadım.');
   if (/^(LM|LL|WL)$/.test(id)) return plSay('Beğendiklerin ve "Daha sonra izle" listeleri başkalarına kapalı. Şarkıları yeni bir listeye ekleyip onun linkini yapıştır.');
   plSay('Liste açılıyor'); let x; try { x = await ytList(id); } catch (e) { x = { err: e.code === 404 || e.code === 403 && !/quota/i.test(JSON.stringify(e)) ? 'gizli' : 'yok' }; } if (turn !== plTurn) return;
   if (x.err === 'yok') return plSay('YouTube\'a ulaşılamadı. Biraz sonra yeniden dene.'); if (x.err || !x.s.length) return plSay('Bu liste açılamadı. Gizliyse YouTube\'da gizliliğini "Liste dışı" yapıp yeniden dene.');
   plSay(''); $('plq').value = ''; const y = { id, n: x.n.slice(0, 60), s: x.s, lost: x.lost, more: x.more }; saveList(y); showPl(y, true);
 }
-function otherList() { closeTalk(); $('q').value = ''; $('found').hidden = true; plTurn++; plNow = null; $('pl').hidden = false; drawPl(); $('plq').value = ''; plSay('Bu link YouTube\'dan değil, doğrudan açılamıyor. Aşağıdaki adımlarla bir kez kopyalaman yeterli.'); $('plother').open = true; }
+function otherList() { plArt = false; closeTalk(); $('q').value = ''; $('found').hidden = true; plTurn++; plNow = null; $('pl').hidden = false; drawPl(); $('plq').value = ''; plSay('Bu link YouTube\'dan değil, doğrudan açılamıyor. Aşağıdaki adımlarla bir kez kopyalaman yeterli.'); $('plother').open = true; }
 const vid = s => (s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})(?![\w-])/) || [])[1];
 async function submit(text) {
   const ep = epoch;
@@ -598,15 +613,16 @@ async function submit(text) {
   if (ep !== epoch) return; if (out.length) { addSongs(out); const l = parts.length === 1 && listId(parts[0]); if (l && !/^RD/.test(l)) toast('Sıraya eklendi', ['Listenin tamamını aç', () => openPl(l)]); } else if (!parts.some(p => /[?&]list=/.test(p))) toast('Linkte bir video bulamadım.');
 }
 const found = store.get('found', {}), WEEK = 7 * 864e5;   // aynı arama günlük hakkı ikinci kez harcamasın
-async function lookup(q, any) {   // [{v,t,c}] önce müzik, yoksa her şey
-  const id = q.toLocaleLowerCase('tr').trim(); if (!any && found[id] && Date.now() - found[id].at < WEEK) return found[id].l;
-  const p = { part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: 8, regionCode: 'TR', q, key: apiKey() }; if (!any) p.videoCategoryId = 10;
+const wide = new Map();   // kısa aramaların 50 sonuçluk hâli: sanatçı adı mı diye bakmak ve 30-40 şarkısını toplamak için
+async function lookup(q, any, all) {   // [{v,t,c}] önce müzik, yoksa her şey
+  const id = q.toLocaleLowerCase('tr').trim(); if (all && wide.has(id)) return wide.get(id); if (!any && !all && found[id] && Date.now() - found[id].at < WEEK) return found[id].l;
+  const p = { part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: all || words(q) < 4 ? 50 : 8, regionCode: 'TR', q, key: apiKey() }; if (!any) p.videoCategoryId = 10;
   const r = await (await fetch('https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams(p))).json(); if (r.error) throw r.error;
   const plain = s => new DOMParser().parseFromString(s, 'text/html').body.textContent;
   let l = (r.items || []).filter(i => i.id?.videoId).map(i => ({ v: i.id.videoId, t: plain(i.snippet.title).slice(0, 120), c: plain(i.snippet.channelTitle) }));
-  if (any) return l; if (!l.length) l = await lookup(q, true);
+  if (any) return l.slice(0, 8); if (l.length > 8) { if (wide.size > 20) wide.clear(); wide.set(id, l); } const full = l; l = l.slice(0, 8); if (!l.length) l = await lookup(q, true);
   if (l.length) { found[id] = { at: Date.now(), l }; const k = Object.keys(found).sort((a, b) => found[b].at - found[a].at); for (const x of k.slice(80)) delete found[x]; store.set('found', found); }
-  return l;
+  return all ? full : l;
 }
 /* Sonuç listesi: hiçbir şey kendiliğinden eklenmez, seçen eklenir */
 let marks = [], shown = [], shownAt = 0;
@@ -623,7 +639,7 @@ const parse = i => {   // başlıktan sanatçı ve şarkı adı
   const p = (i.t || '').replace(/[([【][^)\]】]*[)\]】]/g, ' ').split(/\s+[-–—|:]+\s+|\s+[-–—]+|[-–—]+\s+/).map(x => short(x)).filter(Boolean), ch = (i.c || '').replace(/\s*-\s*Topic$|VEVO$/i, '').trim();
   return p.length > 1 ? { a: p[0].replace(/\s+(?:ft|feat|x|&|ve)\s.*$/i, m => /^\s+ve\s/i.test(m) ? m : ''), s: p[1] } : { a: ch, s: p[0] || '' };
 }, flat = t => fold(t).replace(/[^\p{L}\p{N}]/gu, ''), songKey = i => { const p = parse(i); return flat(p.a).slice(0, 6) + '|' + flat(p.s.replace(/\s+(?:ft|feat)\s.*$/i, '').replace(/(?<!\p{L})(?:şarkı sözleri|sözleri|canlı|live|akustik|remix)(?!\p{L})/giu, '')); };
-const keepMix = (id, l) => { mixes[id] = { at: Date.now(), l }; const k = Object.keys(mixes).sort((a, b) => mixes[b].at - mixes[a].at); for (const x of k.slice(24)) delete mixes[x]; store.set('mix', mixes); return l; };
+const keepMix = (id, l) => { mixes[id] = { at: Date.now(), l }; const k = Object.keys(mixes).sort((a, b) => mixes[b].at - mixes[a].at); for (const x of k.slice(30)) delete mixes[x]; store.set('mix', mixes); return l; };
 const goodSong = d => d?.ok && d.l >= 75 && d.l <= 600 && (!d.cat || d.cat === '10');
 async function withInfo(ids) { const d = await details(ids); return ids.filter(v => goodSong(d[v])).map(v => ({ v, t: d[v].t, c: d[v].c, l: d[v].l })); }
 async function mixOf(v) { const h = mixes[v]; if (h && Date.now() - h.at < 3 * 864e5) return h.l; const ids = (await openList('RD' + v)).filter(x => x !== v).slice(0, 49); return ids.length ? keepMix(v, await withInfo(ids)) : h?.l || []; }
@@ -649,7 +665,7 @@ async function feed() {
   $('sugwhy').textContent = sug.pool.length ? '' : bad ? 'Öneriler şu an alınamadı. Biraz sonra "Başka öner"e bas.' : 'Bu şarkılara benzer bir şey bulamadım. Başka bir şarkı ekleyip dene.'; drawTabs(); fillSug();
 }
 function drawTabs() {
-  $('sugtabs').replaceChildren(...[['', { a: 'Benzer şarkılar' }], ...(sug.arts || [])].map(([k, x]) => { const b = el('button', '', x.a); b.type = 'button'; b.setAttribute('aria-pressed', sug.tab === k); b.onclick = () => { sug.tab = k; sug.shown = []; drawTabs(); k ? artist(k, x) : fillSug(); }; return b; }));
+  $('sugtabs').replaceChildren(...[['', { a: 'Benzer şarkılar' }], ...(sug.arts || [])].map(([k, x]) => { const b = el('button', '', x.a); b.type = 'button'; b.setAttribute('aria-pressed', sug.tab === k); b.onclick = () => { sug.tab = k; sug.shown = []; drawTabs(); k ? artist(k, x) : fillSug(); }; return b; }), ...(sug.tab ? [(() => { const x = (sug.arts || []).find(y => y[0] === sug.tab)?.[1], b = el('button', '', 'Hepsini çal'); b.type = 'button'; b.onclick = () => x && openArtist(x.a); return b; })()] : []));
 }
 async function artistSongs(k, v) {   // aynı sanatçının en çok dinlenenleri: kanalının popüler listesi + karışık listelerdeki şarkıları
   const h = mixes['a:' + k]; if (h && Date.now() - h.at < 7 * 864e5) return h.l;
@@ -662,7 +678,7 @@ async function artist(k, x) {
   if (ep !== epoch) return; if (l) sug.art[k] = l; if (sug.tab !== k) return; $('sugwhy').textContent = l?.length ? '' : l ? 'Bu sanatçının başka şarkısını bulamadım.' : 'Şu an alınamadı. Biraz sonra yeniden dene.'; fillSug();
 }
 /* Sonsuz: sırada iki şarkıdan az kalınca öneriler eklenir. Odada işi tek kişi yapar (kimliği en küçük olan), o yapmazsa 7 sn sonra sıradaki. */
-const past = store.get('heard', []), hear = i => { if (!i?.t) return; const k = songKey(i); if (past.at(-1) !== k) { past.push(k); past.splice(0, past.length - 150); store.set('heard', past); } };
+const past = store.get('heard', []), hear = i => { if (!i?.t) return; const k = songKey(i); if (past.at(-1) !== i.v) { past.push(k, i.v); past.splice(0, past.length - 300); store.set('heard', past); } };
 function left() {   // sırada bekleyen çalınmamış şarkı sayısı
   const ok = songs().filter(i => !i.x || i.u === S.play.cur), k = ok.findIndex(i => i.u === S.play.cur); return S.cfg.shuf ? ok.filter(i => i.u !== S.play.cur && !bin.includes(i.u)).length : ok.slice(k + 1).length;
 }
@@ -674,7 +690,7 @@ let autoT = 0; function autoSoon() {
 async function autoFill() {
   const ep = epoch, all = songs().filter(i => !i.x && i.t), k = all.findIndex(i => i.u === S.play.cur), own = all.filter(i => !i.r), near = (k < 0 ? own : all.slice(0, k + 1).filter(i => !i.r)).slice(-3).reverse(), any = own[Math.floor(Math.random() * own.length)];
   const from = [...new Map([...near, any, all[k] || all.at(-1)].filter(Boolean).map(i => [i.v, i])).values()], lists = []; for (const i of from) { try { lists.push(await mixOf(i.v)); } catch { lists.push([]); } if (ep !== epoch) return; }
-  if (!needAuto()) return; const now1 = songs(), vs = new Set(now1.map(i => i.v)), ks = new Set(now1.filter(i => i.t).map(songKey)), free = rank(lists).filter(i => !vs.has(i.v) && !ks.has(songKey(i))), old = new Set(past), fresh = free.filter(i => !old.has(songKey(i))), pool = fresh.length > 2 ? fresh : free, add = [];
+  if (!needAuto()) return; const now1 = songs(), vs = new Set(now1.map(i => i.v)), ks = new Set(now1.filter(i => i.t).map(songKey)), free = rank(lists).filter(i => !vs.has(i.v) && !ks.has(songKey(i))), old = new Set(past), fresh = free.filter(i => !old.has(songKey(i)) && !old.has(i.v)), pool = fresh.length > 2 ? fresh : free, add = [];
   const last = now1.slice(-2).map(i => flat(parse(i).a)); while (add.length < 3 && pool.length) { let n = pool.findIndex(i => !last.slice(-2).includes(flat(parse(i).a))); if (n < 0) n = 0; const [i] = pool.splice(n, 1); add.push(i); last.push(flat(parse(i).a)); }
   if (!add.length) { const f = now1.find(i => !i.x); if (S.play.end && f) setPlay({ cur: f.u, on: true, pos: 0, at: now() + 500, a: '' }); return; }   // öneri yoksa susma, başa dön
   const kk = now1.findIndex(i => i.u === S.play.cur); for (const [n, i] of now1.entries()) if (i.r && i.u !== S.play.cur && (S.cfg.shuf ? bin.includes(i.u) && bin.indexOf(i.u) < bin.length - 15 : n < kk - 15)) S.items[i.u] = { d: 1, ts: Math.max(now(), i.ts + 1) };   // çok eski öneriler sırayı şişirmesin
@@ -688,11 +704,57 @@ function setAuto(on) {
   if (on && !apiKey()) return toast('Öneriler için önce arama anahtarı gerekiyor.'); setCfg(on ? { auto: true, loop: false } : { auto: false }); if (!on) dropAuto();
   toast(!on ? 'Sonsuz kapandı, sıra bitince duracak' : songs().length ? 'Sonsuz açık: sıra bitince önerilerden çalmaya devam edecek' : 'Sonsuz açık. Başlaması için bir şarkı ekle.'); autoSoon();
 }
+/* ---------- Sanatçı çal ----------
+   Tek aramanın 50 sonucundan sanatçının şarkılarını süzer; az çıkarsa kanalından ve karışık listelerden tamamlar. Sonuç bir hafta saklanır. */
+const chan = c => (c || '').replace(/\s*-\s*Topic$|\s*VEVO$/i, '').trim(), spaced = t => ' ' + fold(t).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+const isBy = (i, a) => flat(chan(i.c)) === flat(a) || spaced(parse(i).a).includes(spaced(a));
+function whoIs(q, l) {   // arama bir sanatçı adı mı? adını düzgün yazımıyla döndür
+  const k = flat(q), tally = new Map(); if (k.length < 2 || !l?.length) return ''; for (const i of l) for (const a of new Set([parse(i).a, chan(i.c)])) { const f = flat(a); if (f.length < 2 || a.length > 40) continue; const x = tally.get(f) || { n: 0, names: new Map() }; x.n++; x.names.set(a, (x.names.get(a) || 0) + 1); tally.set(f, x); }
+  const nice = x => { const n = [...x.names].sort((a, b) => b[1] - a[1]).map(y => y[0]), m = n.find(a => a !== a.toLocaleUpperCase('tr')) || n[0]; return m === m.toLocaleUpperCase('tr') && m.length > 3 ? m.toLocaleLowerCase('tr').replace(/(^|\s)\p{L}/gu, c => c.toLocaleUpperCase('tr')) : m; }, need = Math.min(3, Math.ceil(l.length * 0.3));
+  if (tally.get(k)?.n >= need) return nice(tally.get(k));
+  const close = (a, b) => { if (Math.abs(a.length - b.length) > 2) return false; let p = [...Array(b.length + 1).keys()]; for (let x = 1; x <= a.length; x++) { const c = [x]; for (let y = 1; y <= b.length; y++) c[y] = Math.min(p[y] + 1, c[y - 1] + 1, p[y - 1] + (a[x - 1] !== b[y - 1])); p = c; } return p[b.length] <= 2; };
+  const y = [...tally].filter(([f, x]) => f.length > 2 && x.n >= Math.max(3, l.length * 0.3) && ((f.length > 4 && close(f, k)) || (k.startsWith(f) && /^(?:[dt][ae]n|n[iu]n|[iu]n)$/.test(k.slice(f.length))))).sort((a, b) => b[1].n - a[1].n)[0]; return y ? nice(y[1]) : '';   // "ahmet kayadan", "ahmet gaya"
+}
+const NOTSONG = /(?<!\p{L})(?:karaoke|cover|remix|mix|slowed|sped up|nightcore|8d|potpori|full album|album|konser|concert|röportaj|belgesel|reaction|enstrumantal|instrumental|fon müziği)(?!\p{L})/iu;
+async function artistPack(q) {   // {a, l} | {none} | {error} | {nokey}
+  const h = mixes['p:' + flat(q)]; if (h && Date.now() - h.at < WEEK) return { a: h.a, l: h.l };
+  const r0 = await find(q, true); if (!r0.l) return r0; const a = whoIs(q, r0.l); if (!a) return { none: true, l: r0.l };
+  const mine = r0.l.filter(i => isBy(i, a)), info = await details(mine.map(i => i.v)), seen = new Set(), out = [], take = (v, d, strict = true) => { if (!goodSong(d) || out.length >= 50) return; const i = { v, t: d.t, c: d.c, l: d.l }, k = songKey({ ...i, t: a + ' - ' + (parse(i).s || i.t) }); if (!isBy(i, a) || (strict && NOTSONG.test(d.t)) || seen.has(k)) return; seen.add(k); out.push(i); };
+  mine.forEach(i => take(i.v, info[i.v]));
+  if (out.length < 40) { const own = mine.map(i => info[i.v]).find(d => d && flat(d.c) === flat(a) || d && /VEVO$/i.test(d.c) && flat(chan(d.c)) === flat(a)); if (own?.ch) try { for (const pre of ['UULP', 'UU']) { if (out.length >= 40) break; const j = await (await fetch('https://www.googleapis.com/youtube/v3/playlistItems?' + new URLSearchParams({ part: 'contentDetails', maxResults: 50, playlistId: pre + own.ch.slice(2), key: apiKey() }))).json(), ids = (j.items || []).map(i => i.contentDetails.videoId); if (ids.length) { const d = await details(ids); ids.forEach(v => take(v, d[v])); } } } catch {} }
+  if (out.length < 25) for (const i of out.slice(0, 2)) try { (await mixOf(i.v)).forEach(x => take(x.v, { ok: true, t: x.t, c: x.c, l: x.l })); } catch {}
+  mine.forEach(i => out.length < 15 && take(i.v, info[i.v], false)); if (!out.length) return { none: true, l: r0.l };
+  mixes['p:' + flat(q)] = mixes['p:' + flat(a)] = { a }; for (const x of new Set([flat(q), flat(a)])) { keepMix('p:' + x, out); mixes['p:' + x].a = a; } store.set('mix', mixes); store.set('arts', [a, ...store.get('arts', []).filter(x => flat(x) !== flat(a))].slice(0, 8)); return { a, l: out };
+}
+const undoPut = f => { if (f.back && S.items[f.back.cur] && !S.items[f.back.cur].d && [...f.us, ...f.moved.map(m => m[0])].includes(S.play.cur)) setPlay({ ...f.back, at: now() + 500, end: false, a: '' }); for (const [u, was] of f.moved) if (S.items[u] && !S.items[u].d) S.items[u] = { ...S.items[u], ...was, ts: Math.max(now(), S.items[u].ts + 1) }; const x = f.us.filter(u => S.items[u] && !S.items[u].d); if (x.length) drop(x, 'Geri alındı'); else commit(); };
+const freshFirst = l => { const old = new Set(past), was = i => old.has(i.v) || old.has(songKey(i)); return [...l.filter(i => !was(i)), ...l.filter(was)]; };   // yakında çalanlar sona
+function playPack(a, l, right) {   // seçkiyi çalan şarkının arkasına koy, istenirse hemen başlat
+  const f = putMany(l, true, right), n = f.us.length + f.moved.length; if (n) toast(a + ': ' + n + ' şarkı ' + (right ? 'çalıyor' : 'sıraya eklendi'), ['Geri al', () => undoPut(f)]); else toast(f.full ? 'Sıra dolu. Önce birkaç şarkı sil.' : 'Bu şarkılar zaten çalıyor.'); return { ...f, n };
+}
+async function sayArtist(name, n, right, fb) {   // sesle: "sadece Ahmet Kaya çal", "Ahmet Kaya'dan 30 şarkı ekle"
+  const ep = epoch, p = await artistPack(name).catch(() => ({ error: 'YouTube\'a ulaşılamadı.' })); if (ep !== epoch) return { done: '' };
+  if (p.nokey) return { done: 'Önce arama anahtarı gerekiyor', say: 'Arama anahtarı yok', bad: true }; if (p.error) return { done: p.error, say: 'Arama yapılamadı', bad: true }; if (p.none) return { q: fb, now: right };
+  let l = freshFirst(p.l); if (!right) { const q = new Set(songs().map(i => i.v)), o = l.filter(i => !q.has(i.v)); if (o.length) l = o; } const f = playPack(p.a, l.slice(0, n), right); if (!f.n) return { done: f.full ? 'Sıra dolu' : p.a + ' zaten çalıyor', say: f.full ? 'Sıra dolu' : 'Zaten çalıyor', bad: !!f.full };
+  lastVoice = { us: f.us, put: f, at: Date.now(), ep }; const t = p.a + ': ' + f.n + ' şarkı ' + (right ? 'çalıyor' : 'eklendi'); return { done: t, say: t.replace(':', ',') };
+}
+const COUNT = { on: 10, yirmi: 20, otuz: 30, kırk: 40, elli: 50, bir: 1, iki: 2, üç: 3, dört: 4, beş: 5, altı: 6, yedi: 7, sekiz: 8, dokuz: 9 };
+function artistReq(s, text) {   // cümlede "şu sanatçıdan çal" isteği var mı? {name, n, right, soft}
+  const VERB = / (?:çal|çalsın|çalalım|çalar mısın|aç|açsana|açalım|ekle|ekleyelim|koy|dinle|dinleyelim|dinlet|dinlemek (?:istiyorum|istiyoruz)|gelsin|olsun|getir|başlat)$/, num = '(?:\\d+|' + Object.keys(COUNT).join('|') + ')';
+  let t = ' ' + s.replace(/[’`´]/g, "'").replace(/(\d)\s*[-–]\s*(\d)/g, '$1 $2') + ' '; t = t.replace(/^( (?:hadi|haydi|şimdi|bize|bana|lütfen|biraz|tamam))+(?= )/, '').replace(/ lütfen(?= $)/, '').trimEnd(); t = ' ' + t.trim();
+  let only = /^ (?:sadece|yalnızca|sırf|hep|tamamen) /.test(t); if (only) t = t.replace(/^ \S+/, ''); const v = VERB.exec(t); if (v) t = t.slice(0, v.index); if (/ (?:sadece|yalnızca|hep)$/.test(t)) { only = true; t = t.replace(/ \S+$/, ''); }
+  let n = 0; const c = new RegExp(' (' + num + '(?: ' + num + ')*)(?: tane| adet)?(?= (?:şarkı|parça)| [^ ]| *$)').exec(t), ok = c && (/(?:tane|adet)$/.test(c[0]) || new RegExp('^ (?:şarkı|parça)').test(t.slice(c.index + c[0].length)));
+  if (ok) { const w = c[1].split(' ').map(x => COUNT[x] || +x || 0); n = w.length > 1 && w[0] >= 10 && w[1] < 10 ? w[0] + w[1] : Math.max(...w); t = t.slice(0, c.index) + t.slice(c.index + c[0].length); }
+  const many = / (?:şarkıları|şarkılarını|şarkılarından|şarkılar|parçaları|parçalarını)$/.test(t), some = / (?:şarkı|şarkısı|şarkısını|parça|parçası|parçasını)$/.test(t); if (many || some) t = t.replace(/ \S+$/, '');
+  const from = /(?:'| )(?:dan|den|tan|ten)$/.test(t); t = t.replace(/(?:'| )(?:dan|den|tan|ten|nın|nin|nun|nün|ın|in|un|ün|yı|yi|yu|yü|ı|i|u|ü)$/, '').trim();
+  if (!t || words(t) > 4 || /^buna |^bunun |^(?:bu|bunu|şunu|onu|o|şu|aynı|buna|benim|bizim|son|yeni|eski|bütün|tüm|başka|müzik|şarkı|bir şey|sıradaki|önceki|sonraki|birinci|ikinci|üçüncü)$/.test(t)) return null;
+  if (!(only || many && t || n > 1 || (from && v))) return null; const at = s.indexOf(t.split("'")[0]), name = at < 0 ? t : text.slice(at, at + t.length);
+  return { name, n: Math.min(50, n || 40), right: only || !(v && /ekle|koy/.test(v[0])), soft: !v };
+}
 const NUMS = { bir: 1, iki: 2, üç: 3, dört: 4, beş: 5, altı: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, onbeş: 15, yirmi: 20 };
 async function likeThis(n, same) {   // sesle: "buna benzer 5 şarkı ekle", "aynı sanatçıdan 3 şarkı ekle"
-  const i = cur(), ep = epoch; if (!i || !apiKey()) return { done: 'Önce bir şarkı çalsın', say: 'Önce bir şarkı çalsın', bad: true }; let l = []; try { l = same ? await artistSongs(flat(parse(i).a), i.v) : rank([await mixOf(i.v)]); } catch {}
+  const i = cur(), ep = epoch; if (!i || !apiKey()) return { done: 'Önce bir şarkı çalsın', say: 'Önce bir şarkı çalsın', bad: true }; let l = []; try { const d = same && (await details([i.v]))[i.v], k = d && flat(parse({ t: d.t, c: d.c }).a); l = same ? k?.length > 1 ? await artistSongs(k, i.v) : [] : rank([await mixOf(i.v)]); } catch {}
   if (ep !== epoch) return { done: '' }; const no = taken(); l = l.filter(x => !no(x)).slice(0, n); if (!l.length) return { done: 'Uygun şarkı bulamadım', say: 'Uygun şarkı bulamadım', bad: true };
-  const f = putMany(l); lastVoice = { us: f.us, moved: f.moved, at: Date.now(), ep }; return f.us.length ? { done: f.us.length > 1 ? f.us.length + ' şarkı eklendi' : 'Sıradaki: ' + l[0].t, say: f.us.length > 1 ? f.us.length + ' şarkı eklendi' : 'Sıradaki: ' + short(l[0].t) } : { done: 'Sıra dolu', say: 'Sıra dolu', bad: true };
+  const f = putMany(l); lastVoice = { us: f.us, put: f, at: Date.now(), ep }; return f.us.length ? { done: f.us.length > 1 ? f.us.length + ' şarkı eklendi' : 'Sıradaki: ' + l[0].t, say: f.us.length > 1 ? f.us.length + ' şarkı eklendi' : 'Sıradaki: ' + short(l[0].t) } : { done: 'Sıra dolu', say: 'Sıra dolu', bad: true };
 }
 function fillSug(at = -1) {   // boş yerleri sıradaki önerilerle doldur, ekrandakileri yerinden oynatma
   const pool = sug.tab ? sug.art[sug.tab] || [] : sug.pool, no = taken(), N = 6; sug.shown = sug.shown.filter(i => !no(i)); if (at < 0 || sug.shown.length === N) at = sug.shown.length;
@@ -722,22 +784,22 @@ function results(box, l, right) {
   const ask = l.filter(i => i.l == null); if (ask.length && apiKey()) details(ask.map(i => i.v)).then(d => { for (const i of ask) i.l = d[i.v]?.l || 0; marks.forEach(f => f()); store.set('found', found); }).catch(() => {});
 }
 const flying = {};   // aynı arama sürerken ikincisi günlük hakkı harcamasın
-async function find(q) {   // {l} | {nokey} | {error}
+async function find(q, all) {   // {l} | {nokey} | {error}
   if (!apiKey()) return { nokey: true };
-  const id = q.toLocaleLowerCase('tr').trim(); try { return { l: await (flying[id] ||= lookup(q).finally(() => { delete flying[id]; })) }; }
+  const id = q.toLocaleLowerCase('tr').trim() + (all ? '#50' : ''); try { return { l: await (flying[id] ||= lookup(q, false, all).finally(() => { delete flying[id]; })) }; }
   catch (e) { return { error: /quota|rateLimit/i.test(JSON.stringify(e.errors || e.status || '')) ? 'Bugünkü ücretsiz arama hakkı bitti. Link yapıştırarak eklemeye devam edebilirsin.' : e.code ? 'Arama çalışmadı. API anahtarını ve site kısıtlamasını kontrol et.' : 'Aramaya ulaşılamadı. İnternetini kontrol edip tekrar dene.' }; }
 }
 let asked = 0, hinting = false;
 const waiting = () => [1, 2, 3].map(() => el('div', 'wait'));
 async function search(q) {
-  const turn = ++asked; hinting = false; $('found').hidden = false; $('saved').replaceChildren(); $('why').hidden = $('nokey').hidden = $('keybox').hidden = true; $('hits').replaceChildren(...waiting());
+  const turn = ++asked; hinting = false; $('found').hidden = false; $('saved').replaceChildren(); $('why').hidden = $('nokey').hidden = $('keybox').hidden = true; $('only').hidden = true; $('hits').replaceChildren(...waiting());
   $('ytlink').textContent = `YouTube'da "${q}" ara`; $('ytlink').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
   const r = await find(q); if (turn !== asked) return r;
-  if (r.l?.length) results($('hits'), r.l); else $('hits').textContent = r.nokey ? '' : r.error || `"${q}" için sonuç çıkmadı. Sanatçı adıyla birlikte dene.`;
+  $('only').hidden = true; if (r.l?.length) { results($('hits'), r.l); const a = whoIs(q, wide.get(q.toLocaleLowerCase('tr').trim()) || r.l); if (a) { $('only').hidden = false; $('only').textContent = 'Sadece ' + a + ' çal'; $('only').onclick = () => { $('found').hidden = true; openArtist(a); }; } } else $('hits').textContent = r.nokey ? '' : r.error || `"${q}" için sonuç çıkmadı. Sanatçı adıyla birlikte dene.`;
   $('nokey').hidden = !!r.l; $('keybox').hidden = !r.nokey && !/anahtar/.test(r.error || ''); return r;
 }
 function hints() {   // arama kutusu boşken: son eklenenler ve kayıtlı listeler
-  const l = store.get('recent', []).slice(0, 6), lists = store.get('lists', []); if (!l.length && !lists.length) return; asked++;
+  const l = store.get('recent', []).slice(0, 6), lists = store.get('lists', []); if (!l.length && !lists.length) return; asked++; $('only').hidden = true;
   hinting = true; $('found').hidden = false; $('nokey').hidden = $('keybox').hidden = true; $('why').hidden = false; $('why').textContent = lists.length ? 'Kayıtlı listelerin ve son eklediklerin' : 'Son eklediklerin';
   $('saved').replaceChildren(...lists.map(x => { const s = el('span'), a = el('button', '', x.n + ' (' + x.s.length + ')'), d = el('button', 'ico'); a.type = d.type = 'button'; a.title = 'Bu listeyi sıraya ekle'; a.onclick = () => { addList(x.s); $('found').hidden = true; }; d.append(icon(ICON.del)); d.title = 'Kayıtlı listeyi sil'; d.setAttribute('aria-label', 'Kayıtlı listeyi sil: ' + x.n); d.onclick = () => { store.set('lists', store.get('lists', []).filter(y => y.n !== x.n)); hints(); if (!store.get('lists', []).length) $('saved').replaceChildren(); toast('Liste silindi', ['Geri al', () => { store.set('lists', [x, ...store.get('lists', [])]); if (hinting) hints(); }]); }; s.append(a, d); return s; }));
   results($('hits'), l);
@@ -777,7 +839,7 @@ function drawMic() {
 function understand(raw) {
   const text = raw.replace(/[.,!?"“”]+(?=\s|$)|^["“”]/g, ' ').replace(/\s+/g, ' ').trim(), s = text.toLocaleLowerCase('tr'); if (!s) return null;
   const is = re => re.test(s);
-  if (lastVoice && lastVoice.ep === epoch && Date.now() - lastVoice.at < 6e5 && is(/^(yanlış|yanlış oldu|iptal|sil|onu sil|bunu sil|geri al|vazgeç)$/)) { const L = lastVoice; lastVoice = null; if (L.us) { const x = L.us.filter(u => S.items[u] && !S.items[u].d); for (const [u, was] of L.moved || []) if (S.items[u] && !S.items[u].d) S.items[u] = { ...S.items[u], ...was, ts: Math.max(now(), S.items[u].ts + 1) }; if (x.length) drop(x, 'Eklenenler geri alındı'); else commit(); return { done: 'Eklenenler geri alındı', say: 'Geri alındı' }; } else if (L.was && S.items[L.u] && !S.items[L.u].d) { setItem(L.u, L.was); return { done: 'Eski yerine kondu', say: 'Geri alındı' }; } else if (S.items[L.u] && !S.items[L.u].d) { drop([L.u], 'Silindi: ' + L.l[L.k].t); return { done: 'Silindi', say: 'Silindi' }; } }
+  if (lastVoice && lastVoice.ep === epoch && Date.now() - lastVoice.at < 6e5 && is(/^(yanlış|yanlış oldu|iptal|sil|onu sil|bunu sil|geri al|vazgeç)$/)) { const L = lastVoice; lastVoice = null; if (L.put) { undoPut(L.put); return { done: 'Eklenenler geri alındı', say: 'Geri alındı' }; } if (L.us) { const x = L.us.filter(u => S.items[u] && !S.items[u].d); for (const [u, was] of L.moved || []) if (S.items[u] && !S.items[u].d) S.items[u] = { ...S.items[u], ...was, ts: Math.max(now(), S.items[u].ts + 1) }; if (x.length) drop(x, 'Eklenenler geri alındı'); else commit(); return { done: 'Eklenenler geri alındı', say: 'Geri alındı' }; } else if (L.was && S.items[L.u] && !S.items[L.u].d) { setItem(L.u, L.was); return { done: 'Eski yerine kondu', say: 'Geri alındı' }; } else if (S.items[L.u] && !S.items[L.u].d) { drop([L.u], 'Silindi: ' + L.l[L.k].t); return { done: 'Silindi', say: 'Silindi' }; } }
   if (lastVoice && lastVoice.ep === epoch && Date.now() - lastVoice.at < 6e5 && is(/^(başka|başkası|başka bir şey|diğeri|öteki|değiştir|bu değil|o değil)$/)) return swap();
   const nth = s.match(/^(?:(ilk|birinci|bir|1)|(ikinci|iki|2)|(üçüncü|üç|3)|(dördüncü|dört|4)|(beşinci|beş|5))(?:si|sı|sini|sını|yi|yı|ü|i)?(?: şarkı| şarkıyı)?(?: ekle| çal| olsun)?$/);
   if (nth && shown.length && Date.now() - shownAt < 9e4) { const i = shown[nth.slice(1).findIndex(Boolean)]; if (i) { add1(i, / çal$/.test(s)); return { done: 'Eklendi: ' + i.t }; } }
@@ -797,6 +859,7 @@ function understand(raw) {
   if (like && (like[1] || like[3] || like[4] || like[5] || /^(?:buna|bunun|buşark|bunlara)/.test(tight))) { const n = like[1] || like[3], k = Math.min(20, Math.max(1, NUMS[n] || +n || (/l[ae]r/.test((like[4] || '') + (like[2] === 'önerilerden' || /benzerler/.test(like[2]) ? 'ler' : '')) ? 3 : 1))); return { done: 'Benzerlerini seçiyorum', run: () => likeThis(k, /sanatçı/.test(like[2])) }; }
   const ln = s.match(/^(?:bana |benim )?(.+?) (?:play ?list|liste)(?:m|im|si|i)?(?:n?[iıyi]{1,2})?(?: sıraya)?(?: (?:ekle|çal|aç|koy))?$/);   // "rap listesini ekle"
   if (ln) { const w = fold(ln[1]), all = store.get('lists', []), x = all.find(y => fold(y.n) === w) || all.find(y => fold(y.n).includes(w)); if (x) { const us = addList(x.s); if (us.length) { lastVoice = { us, at: Date.now(), ep: epoch }; return { done: x.n + ': ' + us.length + ' şarkı eklendi', say: x.n + ' eklendi' }; } return { done: 'Bu listenin şarkıları zaten sırada', say: 'Zaten sırada' }; } }
+  const ar = apiKey() && artistReq(s, text); if (ar) return { done: ar.name + ' şarkılarını topluyorum', soft: ar.soft, run: () => sayArtist(ar.name, ar.n, ar.right, text.replace(/\s+(?:çal|aç|ekle|koy)$/i, '')) };
   let now = false, verb = false; let q = text.replace(/^(?:play|add) (?=.)/iu, '')
     .replace(/(?: (?:şarkısını|parçasını|adlı şarkıyı|isimli şarkıyı))?( şimdi| hemen)?(?: sıraya| listeye)?(?: (?:çal|aç|ekle|oynat|çalsana|açsana|çalar mısın|açar mısın|ekler misin))$/iu, (m, n) => { now = !!n; verb = true; return ''; }).trim();
   if (verb) q = q.replace(/^bana (?=.)/iu, '');   // "bana X çal" ama "Bana Ellerini Ver" bir şarkı
@@ -909,7 +972,7 @@ function phoneTalk(id) {   // telefonda mikrofonu aynı anda iki yer kullanamaz;
 }
 async function heard(t, id, pre) {
   mode = ''; drawMic(); const x = pre || understand(t); if (!x) return sheet('Anlayamadım', 'Sanatçıyı ve şarkıyı birlikte söylemeyi dene.', again);
-  if (x.run) { sheet(x.done, ''); const y = await x.run(); if (id !== talkId) return; if (game) { tone(y.bad ? 'bad' : 'ok'); if (y.say) speak(y.say); game = false; } return sheet(y.done || 'Vazgeçildi', '', [['Kapat', closeTalk]], { bye: 2500 }); }
+  if (x.run) { sheet(x.done, ''); const y = await x.run(); if (id !== talkId) return; if (y.q) return heard(t, id, { q: y.q, now: y.now }); if (game) { tone(y.bad ? 'bad' : 'ok'); if (y.say) speak(y.say); game = false; } return sheet(y.done || 'Vazgeçildi', '', [['Kapat', closeTalk]], { bye: 2500 }); }
   if (x.done) { if (game) { tone('ok'); if (x.say) speak(x.say); } return sheet(x.done, '', [['Kapat', closeTalk]], { bye: 1300 }); }
   sheet(x.q, 'YouTube\'da arıyorum'); const r = await find(x.q); if (id !== talkId) return;
   if (r.nokey) { if (game) { game = false; tone('bad'); } closeTalk(); $('q').value = x.q; search(x.q); $('keybox').open = true; return $('found').scrollIntoView({ block: 'center' }); }
@@ -942,7 +1005,7 @@ async function talkMany(byKey) {
   const pcm = [], dt = 2048 / ctx.sampleRate, segs = []; let time = 0, noise = 0, loud = 0, quiet = 0, spoke = false, peak = 0, over = false, from = -1, early = null, real = 0;
   const said = () => segs.filter(g => g.t && !g.no), show = () => { if (over || !mine()) return; const l = said(); sheet(l.length ? l.at(-1).t : 'Şarkıları art arda söyle', l.length > 1 ? l.length + ' söz duydum, devam edebilirsin. Bitince sus.' : l.length ? 'Devam edebilirsin. Bitince sus.' : time > 3 && peak < 0.004 ? 'Mikrofonundan hiç ses gelmiyor. Aşağıdan başka bir mikrofon seç.' : 'Mesela "Tarkan Kuzu Kuzu, Duman Yürek, Mabel Matiz Öyle Kolaysa"', [['Vazgeç', closeTalk], ['Bitti', () => stop()]], { mics: !l.length }); };
   const solve = () => { const a = Math.max(0, from - 8), b = pcm.length, ac = new AbortController(), go = () => transcribe(pcm.slice(a, b), ctx.sampleRate, ac), g = { ac, t: null, no: false }; g.p = go().catch(e => { if (ac.signal.aborted && over !== false) throw e; return new Promise(r => setTimeout(r, 400)).then(() => { ac.signal.throwIfAborted?.(); return transcribe(pcm.slice(a, b), ctx.sampleRate); }); }).then(t => { g.t = t; }, e => { g.t = ''; g.e = e; }); return g; };
-  const command = t => { if (over || !mine()) return false; const x = understand(t); if (!x?.done) return false; over = true; close(); mode = ''; drawMic(); heard(t, id, x); return true; };   // "geç", "durdur", "rap listesini ekle": bekletme
+  const command = (t, soon) => { if (over || !mine()) return false; const x = understand(t); if (!x?.done || (soon && x.soft)) return false; over = true; close(); mode = ''; drawMic(); heard(t, id, x); return true; };   // "geç", "durdur", "rap listesini ekle": bekletme
   const close = () => { node.onaudioprocess = null; hush(); };
   const seal = () => {   // bir söz bitti
     const g = early || solve(); early = null; spoke = false; loud = 0; from = -1; const k = segs.push(g); real = time;
@@ -975,7 +1038,7 @@ async function talkMany(byKey) {
     if (rms > Math.max(0.01, Math.min(noise, 0.03) * 2.2)) { if (from < 0) from = pcm.length; loud += dt; quiet = 0; if (loud > 0.12) spoke = true; if (early) { early.ac.abort(); early = null; } }
     else { quiet += dt; if (quiet > 0.25) { loud = 0; if (!spoke) from = -1; } noise = noise * 0.97 + rms * 0.03; }
     const len = from < 0 ? 0 : (pcm.length - from) * dt;
-    if (spoke && quiet > 0.32 && !early) { const g = early = solve(); if (!segs.length) g.p.then(() => { if (early === g && !over && g.t && quiet > 0.4) command(g.t); }); }
+    if (spoke && quiet > 0.32 && !early) { const g = early = solve(); if (!segs.length) g.p.then(() => { if (early === g && !over && g.t && quiet > 0.4) command(g.t, true); }); }
     if (spoke && (quiet > 0.7 || (len > 9 && quiet > 0) || len > 12)) seal();
     if (!spoke && segs.length && quiet > (segs.length > 1 ? 3.2 : 2.3)) return stop();                       // sustu: bitti
     if ((!segs.length && !spoke && time > 7) || time > 180 || (segs.length && time - real > 8 && !segs.some(g => g.t === null))) return stop();   // hiç konuşmadı, çok uzadı ya da yalnızca gürültü var
@@ -993,7 +1056,7 @@ async function many(list, id, bad) {   // hepsini ara, en uygunlarını seç, te
   const why = [unsure.length && (byKey ? 'Emin olamadığım için eklemediklerim: ' : 'Emin olamadıklarımın işareti kapalı: ') + unsure.join(', ') + '.', miss.length && 'Bulamadıklarım: ' + miss.join(', ') + '.', cut.length && (quota ? 'Bugünkü ücretsiz arama hakkı bitti, eklenemeyenler: ' : 'Aranamayanlar: ') + cut.join(', ') + '.', bad && 'Söylediklerinin bir bölümünü duyamadım.'].filter(Boolean).join(' ');
   if (!got.length) return sheet(quota ? 'Arama hakkı bitti' : 'Bulamadım', why, again); game = false;
   if (!byKey) { closeTalk(); $('pl').hidden = false; showPl({ n: 'Söylediklerin', s: got, req: true, why }, true); return; }
-  const f = putMany(got); lastVoice = { us: f.us, moved: f.moved, at: Date.now(), ep }; const n = f.us.length + f.moved.length, lost = miss.length + cut.length + unsure.length; tone(n ? 'ok' : 'bad');
+  const f = putMany(got); lastVoice = { us: f.us, put: f, at: Date.now(), ep }; const n = f.us.length + f.moved.length, lost = miss.length + cut.length + unsure.length; tone(n ? 'ok' : 'bad');
   speak(n ? n + ' şarkı eklendi' + (lost ? ', ' + lost + ' tanesi eklenemedi' : '') : f.full ? 'Sıra dolu' : 'Zaten çalıyor'); return sheet(n ? n + ' şarkı eklendi' : f.full ? 'Sıra dolu' : 'Zaten çalıyor', [f.full && f.full + ' şarkı sıraya sığmadı.', why].filter(Boolean).join(' '), [['Kapat', closeTalk]], { list: got, bye: lost ? 9000 : 5000 });
 }
 function fits(q, i) {   // bulunan video gerçekten söylenen şarkı mı? küçük duyma hatalarına izin ver
@@ -1001,14 +1064,15 @@ function fits(q, i) {   // bulunan video gerçekten söylenen şarkı mı? küç
   const w = fold(q).match(/[\p{L}\p{N}]+/gu) || [], t = fold((i.t || '') + ' ' + (i.c || '')), tw = t.match(/[\p{L}\p{N}]+/gu) || [], tight = t.replace(/[^\p{L}\p{N}]/gu, ''), sum = l => l.reduce((a, x) => a + x.length, 0);
   return !w.length || tight.includes(w.join('')) || sum(w.filter(x => tw.some(y => near(x, y)) || (x.length > 4 && tight.includes(x)))) / sum(w) >= 0.6;
 }
-function putMany(list) {   // söylenen sırayla, çalan şarkının hemen arkasına
+function putMany(list, bulk, right) {   // söylenen sırayla, çalan şarkının hemen arkasına; bulk: sanatçı seçkisi (tek istekler önce çalar), right: hemen başla
+  if (bulk) dropAuto(false); const back = right && cur() && !S.play.end ? { cur: S.play.cur, pos: expected(), on: S.play.on } : null;
   const have = songs(), k = have.findIndex(i => i.u === S.play.cur), idle = !cur() || S.play.end, lo = k < 0 ? (have[0]?.o ?? 1) - 1 : have[k].o, hi = have[k + 1]?.o ?? lo + 1, us = [], moved = [], t = now(); let room4 = MAX_SONGS - have.length, full = 0, firstU, c = 0;
   for (const i of list) {
     const q = have.find(y => y.v === i.v && !y.x), at = { o: lo + (hi - lo) * (0.9 + 0.05 * ++c / list.length), nx: t - c };
     if (q) { if (q.u === S.play.cur && !idle) continue; moved.push([q.u, { o: q.o, nx: q.nx || 0 }]); S.items[q.u] = { ...S.items[q.u], ...at, ts: Math.max(now(), q.ts + 1) }; firstU ||= q.u; }
-    else if (room4-- > 0) { const u = rnd(8); S.items[u] = { v: i.v, t: i.t || '', by: me.name, ts: now(), ...at, ...(i.l ? { l: i.l } : {}) }; us.push(u); firstU ||= u; } else full++;
+    else if (room4-- > 0) { const u = rnd(8); S.items[u] = { v: i.v, t: i.t || '', by: me.name, ts: now(), ...at, ...(i.l ? { l: i.l } : {}), ...(bulk ? { b: 1 } : {}) }; us.push(u); firstU ||= u; } else full++;
   }
-  if (firstU) { recent(list); commit(); titles(); if (idle) setPlay({ cur: firstU, on: true, pos: 0, at: now() + 500, a: '' }); } return { us, moved, full };
+  if (firstU) { if (bulk) feedSoon(); else recent(list); commit(); titles(); if (idle || (right && !list.some(i => i.v === cur()?.v))) setPlay({ cur: firstU, on: true, pos: 0, at: now() + 500, a: '' }); } return { us, moved, full, back };
 }
 async function micList(stream) {
   try {
@@ -1040,7 +1104,7 @@ function listen(m) {
   mode = m; drawMic(); if (!m) return say('');
   if (INAPP) { mode = ''; drawMic(); return say(NOMIC, true); }
   const r = rec = new SR(); let last = ''; r.lang = lang; r.interimResults = true; r.continuous = true;
-  const take = async t => { t = t.trim(); if (!WAKE.test(t)) return; const x = understand(t.replace(WAKE, '')); if (!x) return; if (x.run) return x.run().then(y => say(y.done)); if (x.done) return say('Tamam: ' + x.done); say('Duydum: ' + x.q + '. Seçmek için "Müzik, birinci" de.', true); search(x.q); };
+  const take = async t => { t = t.trim(); if (!WAKE.test(t)) return; const x = understand(t.replace(WAKE, '')); if (!x) return; if (x.run) return x.run().then(y => y.q ? (say('Duydum: ' + y.q + '. Seçmek için "Müzik, birinci" de.', true), search(y.q)) : say(y.done)); if (x.done) return say('Tamam: ' + x.done); say('Duydum: ' + x.q + '. Seçmek için "Müzik, birinci" de.', true); search(x.q); };
   r.onresult = e => { fails = 0; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) { last = ''; take(t); } else { last = t; if (WAKE.test(t.trim())) say(t, true); } } };
   r.onerror = e => { if (e.error === 'no-speech' || e.error === 'aborted') return; if (e.error !== 'network' || ++fails > 3) { mode = ''; say(e.error === 'not-allowed' ? 'Mikrofon izni kapalı. Adres çubuğunun solundaki simgeden izin ver.' : 'Eller serbest bu tarayıcıda çalışmadı (' + e.error + '). "Şarkıyı söyle" düğmesini kullan.', true); } };
   r.onend = () => { if (rec !== r) return; rec = null; if (last) take(last); if (mode === 'hands') setTimeout(() => { if (mode === 'hands' && !rec) listen('hands'); }, 400 + fails * 1500); else drawMic(); };
@@ -1187,7 +1251,7 @@ function row(i, k, l) {
 }
 function drop(us, msg) {   // sil, birkaç saniye geri alınabilir
   const ep = epoch, was = S.play, old = us.map(u => [u, { ...S.items[u] }]), all = us.length === songs().length, hit = us.includes(was.cur);
-  if (hit && !all) step(1, 'next'); for (const u of us) S.items[u] = { d: 1, ts: Math.max(now(), S.items[u].ts + 1) }; if (hit && all) setPlay({ cur: '', on: false, pos: 0, a: '' }); else commit();
+  const kill = u => { S.items[u] = { d: 1, ts: Math.max(now(), S.items[u].ts + 1) }; }; us.filter(u => u !== was.cur).forEach(kill); if (hit && !all) step(1, 'next'); if (hit) kill(was.cur); if (hit && all) setPlay({ cur: '', on: false, pos: 0, a: '' }); else commit();
   toast(msg, ['Geri al', () => { if (ep !== epoch) return; for (const [u, i] of old) S.items[u] = { ...i, ts: Math.max(now(), S.items[u].ts + 1) }; commit(); if (hit && all) setPlay({ cur: was.cur, on: was.on, pos: 0, a: '' }); }]);
 }
 function move(u, to) { const l = songs(), a = l.slice(0, to).filter(i => i.u !== u).at(-1), b = l.slice(to).find(i => i.u !== u); setItem(u, { o: a && b ? (a.o + b.o) / 2 : a ? a.o + 1 : b ? b.o - 1 : 1 }); }
@@ -1208,12 +1272,14 @@ $('share').onclick = () => PHONE && navigator.share ? navigator.share({ title: '
 $('copyall').onclick = () => copy(songs().map(i => 'https://youtu.be/' + i.v).join('\n'), 'Liste kopyalandı. Başka bir odada hepsini birden yapıştırabilirsin.');
 $('clear').onclick = () => drop(songs().map(i => i.u), 'Sıra temizlendi');
 $('manyb').onclick = () => { if (mode === 'one') return closeTalk(); talkMany(); };
-$('plopenb').onclick = () => { closeTalk(); plTurn++; plNow = null; plSay(''); $('pl').hidden = false; $('plother').open = false; drawPl(); if (!PHONE) $('plq').focus({ preventScroll: true }); };
+$('artb').onclick = openArt; $('arform').onsubmit = e => { e.preventDefault(); const q = $('arq').value.trim(); if (q) openArtist(q); };
+$('plopenb').onclick = () => { plArt = false; closeTalk(); plTurn++; plNow = null; plSay(''); $('pl').hidden = false; $('plother').open = false; drawPl(); if (!PHONE) $('plq').focus({ preventScroll: true }); };
 const closePl = () => { plTurn++; $('pl').hidden = true; }; $('plclose').onclick = closePl; $('plback').onclick = () => { plTurn++; plNow = null; plSay(''); drawPl(); }; $('pl').onclick = e => { if (e.target === $('pl')) closePl(); };
 $('plform').onsubmit = e => { e.preventDefault(); const t = $('plq').value.trim(); if (!t) return; if (OTHER.test(t)) otherList(); else openPl(t); };
 $('plall').onchange = e => { $('plsongs').querySelectorAll('input').forEach(c => { c.checked = e.target.checked; }); countPl(); };
-$('pladd').onclick = () => { if (addList(picked(), plNow.req).length) closePl(); };
-$('plmix').onclick = () => { const l = picked(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (addList(l, plNow.req).length) closePl(); };
+$('pllater').onclick = () => { if (playPack(plNow.n, picked(), false).n) closePl(); };
+$('pladd').onclick = () => { if (plArt) { if (playPack(plNow.n, picked(), true).n) closePl(); return; } if (addList(picked(), plNow.req).length) closePl(); };
+$('plmix').onclick = () => { const l = picked(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } if (plArt) { if (playPack(plNow.n, l, true).n) closePl(); return; } if (addList(l, plNow.req).length) closePl(); };
 $('keep').onclick = () => { const n = roomName(), s = songs().filter(i => !i.x).map(({ v, t, l }) => ({ v, t, l })); saveList({ n, s }); toast('"' + n + '" listesi kaydedildi. Listelerim\'de bulabilirsin.'); };
 $('add').onsubmit = e => { e.preventDefault(); const t = $('q').value.trim(); if (t) submit(t); };
 $('q').onfocus = () => { if (!$('q').value.trim()) hints(); };
