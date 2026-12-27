@@ -717,13 +717,14 @@ function whoIs(q, l) {   // arama bir sanatçı adı mı? adını düzgün yazı
 }
 const NOTSONG = /(?<!\p{L})(?:karaoke|cover|remix|mix|slowed|sped up|nightcore|8d|potpori|full album|album|konser|concert|röportaj|belgesel|reaction|enstrumantal|instrumental|fon müziği)(?!\p{L})/iu;
 async function artistPack(q) {   // {a, l} | {none} | {error} | {nokey}
-  const h = mixes['p:' + flat(q)]; if (h && Date.now() - h.at < WEEK) return { a: h.a, l: h.l };
+  const h = mixes['p:' + flat(q)] || mixes['p:' + flat(q).replace(/(?:[dt][ae]n|n[iu]n)$/, '')]; if (h && Date.now() - h.at < WEEK) return { a: h.a, l: h.l };
   const r0 = await find(q, true); if (!r0.l) return r0; const a = whoIs(q, r0.l); if (!a) return { none: true, l: r0.l };
   const mine = r0.l.filter(i => isBy(i, a)), info = await details(mine.map(i => i.v)), seen = new Set(), out = [], take = (v, d, strict = true) => { if (!goodSong(d) || out.length >= 50) return; const i = { v, t: d.t, c: d.c, l: d.l }, k = songKey({ ...i, t: a + ' - ' + (parse(i).s || i.t) }); if (!isBy(i, a) || (strict && NOTSONG.test(d.t)) || seen.has(k)) return; seen.add(k); out.push(i); };
   mine.forEach(i => take(i.v, info[i.v]));
   if (out.length < 40) { const own = mine.map(i => info[i.v]).find(d => d && flat(d.c) === flat(a) || d && /VEVO$/i.test(d.c) && flat(chan(d.c)) === flat(a)); if (own?.ch) try { for (const pre of ['UULP', 'UU']) { if (out.length >= 40) break; const j = await (await fetch('https://www.googleapis.com/youtube/v3/playlistItems?' + new URLSearchParams({ part: 'contentDetails', maxResults: 50, playlistId: pre + own.ch.slice(2), key: apiKey() }))).json(), ids = (j.items || []).map(i => i.contentDetails.videoId); if (ids.length) { const d = await details(ids); ids.forEach(v => take(v, d[v])); } } } catch {} }
   if (out.length < 25) for (const i of out.slice(0, 2)) try { (await mixOf(i.v)).forEach(x => take(x.v, { ok: true, t: x.t, c: x.c, l: x.l })); } catch {}
-  mine.forEach(i => out.length < 15 && take(i.v, info[i.v], false)); if (!out.length) return { none: true, l: r0.l };
+  mine.forEach(i => out.length < 15 && take(i.v, info[i.v], false)); const alien = i => /[^\p{Script=Latin}\P{L}]/u.test(i.t), odd1 = out.filter(alien); if (odd1.length && odd1.length < out.length * 0.3) for (const i of odd1) out.splice(out.indexOf(i), 1);   // aynı adlı yabancı sanatçı karışmasın
+  if (!out.length) return { none: true, l: r0.l };
   mixes['p:' + flat(q)] = mixes['p:' + flat(a)] = { a }; for (const x of new Set([flat(q), flat(a)])) { keepMix('p:' + x, out); mixes['p:' + x].a = a; } store.set('mix', mixes); store.set('arts', [a, ...store.get('arts', []).filter(x => flat(x) !== flat(a))].slice(0, 8)); return { a, l: out };
 }
 const undoPut = f => { if (f.back && S.items[f.back.cur] && !S.items[f.back.cur].d && [...f.us, ...f.moved.map(m => m[0])].includes(S.play.cur)) setPlay({ ...f.back, at: now() + 500, end: false, a: '' }); for (const [u, was] of f.moved) if (S.items[u] && !S.items[u].d) S.items[u] = { ...S.items[u], ...was, ts: Math.max(now(), S.items[u].ts + 1) }; const x = f.us.filter(u => S.items[u] && !S.items[u].d); if (x.length) drop(x, 'Geri alındı'); else commit(); };
